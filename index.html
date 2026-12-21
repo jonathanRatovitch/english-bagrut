@@ -1497,7 +1497,7 @@ const GQ=[
 let gm={sec:"tenses",q:null};
 const tl=x=>`<div class="tl" aria-hidden="true"><div class="ax"></div><div class="now"></div><span class="lb" style="left:0">עבר</span><span class="lb" style="left:50%;transform:translateX(-50%)">עכשיו</span><span class="lb" style="right:0">עתיד</span>${x.tl.map(([k,a,b,c])=>{const col=k==="d"?(b==="c"?"var(--coral)":FAM[x.f][1]):(c==="l"?"color-mix(in srgb,"+FAM[x.f][1]+" 35%,transparent)":FAM[x.f][1]);return k==="d"?`<i class="dt" style="left:${a}%;background:${col}"></i>`:`<i class="rg" style="left:${a}%;width:${b-a}%;background:${col}"></i>`}).join("")}</div>`;
 function grammar(){
- const S={tenses:"12 הזמנים",passive:"סביל (Passive)",cond:"משפטי תנאי",modal:"פעלים מודאליים",practice:"תרגול"};
+ const S={tenses:"12 הזמנים",passive:"סביל (Passive)",cond:"משפטי תנאי",modal:"פעלים מודאליים",practice:"תרגול מעורב",tensep:"תרגול זמנים"};
  let body="";
  if(gm.sec==="tenses")body=`<div class="tip"><b>איך לזהות זמן בטקסט:</b> חפשו את הפועל העזר (do / be / have / will) ואת צורת הפועל (V1, V2, V3, V-ing), ואז את מילות הסימן. בבחינה עצמה הזמנים חשובים בעיקר כדי להבין <b>מתי</b> ובאיזה סדר דברים קרו, ובכתיבה.</div>
  <div class="tgrid">${T.map(x=>`<article class="tc"><span class="fam" style="background:${FAM[x.f][1]}">${FAM[x.f][0]}</span><div class="nm"><h3 class="en">${x.n}</h3><span>${x.h}</span></div>${tl(x)}<div><b>מתי:</b> ${x.use}</div><div class="form">${esc(x.form).replace(/\n/g,"<br>")}</div><div class="sig">${x.sig.map(s=>`<span>${esc(s)}</span>`).join("")}</div><ul class="exs">${x.ex.map(([e,h])=>`<li><span class="en">${esc(e)}</span><small>${h}</small></li>`).join("")}</ul>${x.warn?`<div class="warn">${x.warn}</div>`:""}</article>`).join("")}</div>`;
@@ -1507,8 +1507,9 @@ function grammar(){
  if(gm.sec==="cond")body=`<div class="tip">במשפט תנאי יש שני חלקים: חלק ה-<span class="en">if</span> (התנאי) והתוצאה. אפשר להפוך את הסדר; כשה-<span class="en">if</span> בהתחלה שמים פסיק.</div><div class="rules">${COND.map(([n,h,f,e])=>`<div class="rule"><div><h3 class="en">${n}</h3><span class="muted">${h}</span></div><div><div class="form">${f}</div><p class="en" style="margin:8px 0 0">${e}</p></div></div>`).join("")}</div>`;
  if(gm.sec==="modal")body=`<div class="tip">אחרי פועל מודאלי בא תמיד פועל בצורת בסיס, בלי to ובלי s: <span class="en">She <b>can swim</b></span> (לא <span class="en">can swims</span>). צורת <span class="en">modal + have + V3</span> מדברת על העבר.</div><div class="rules">${MODAL.map(([n,h,e])=>`<div class="rule"><div><h3 class="en">${n}</h3><span class="muted">${h}</span></div><p class="en" style="margin:0">${e}</p></div>`).join("")}</div>`;
  view.innerHTML=`<h2>דקדוק וזמנים</h2><p class="muted" style="margin:0">הסבר קצר, מבנה, מילות סימן ודוגמאות לכל נושא.</p><div class="chips" id="gch">${Object.entries(S).map(([k,v])=>`<button data-s="${k}" aria-pressed="${gm.sec===k}">${v}</button>`).join("")}</div><div id="gb">${body}</div>`;
- $("gch").onclick=e=>{const b=e.target.closest("button");if(b){gm.sec=b.dataset.s;if(gm.sec==="practice")gm.q=null;grammar()}};
+ $("gch").onclick=e=>{const b=e.target.closest("button");if(b){gm.sec=b.dataset.s;if(gm.sec==="practice")gm.q=null;if(gm.sec==="tensep")tp.q=null;grammar()}};
  if(gm.sec==="practice")gPractice();
+ if(gm.sec==="tensep")tPractice();
 }
 function gPractice(){
  const box=$("gb");
@@ -1525,6 +1526,148 @@ function gPractice(){
   if(!ok)b.classList.add("wrong");else s.score++;s.res.push(ok);
   $("gfb").innerHTML=`<p style="margin:0 0 10px">${ok?"נכון! ":"לא נכון. "}${esc(x[3])}</p><button class="blue" id="gn">הבא ←</button>`;
   $("gn").onclick=()=>{s.lock=false;s.i++;gPractice()};$("gn").focus()};
+}
+
+/* ---------- tense practice ---------- */
+const TPQ=[
+// 0 Present Simple
+["She usually ___ to school by bus.","go","goes",["is going","went","has gone"],0,"usually = הרגל ← Present Simple. he/she/it מקבל s."],
+["Water ___ at 100 degrees Celsius.","boil","boils",["is boiling","boiled","will boil"],0,"עובדה מדעית ← Present Simple."],
+["My parents ___ coffee in the evening.","not drink","don't drink",["doesn't drink","aren't drinking","didn't drink"],0,"הרגל, נושא ברבים ← don't + V1."],
+["How often ___ you ___ your grandparents?","visit","do … visit",["are … visiting","did … visit","have … visited"],0,"How often = תדירות ← Present Simple."],
+["The train ___ at 7:15 every morning.","leave","leaves",["is leaving","left","has left"],0,"לוח זמנים קבוע ← Present Simple."],
+["He never ___ his homework on time.","finish","finishes",["is finishing","finished","has finished"],0,"never כהרגל ← Present Simple. finish → finishes."],
+// 1 Present Progressive
+["Be quiet! The baby ___.","sleep","is sleeping",["sleeps","slept","has slept"],1,"Be quiet! = קורה עכשיו ← Present Progressive."],
+["Look! It ___ outside.","snow","is snowing",["snows","snowed","has snowed"],1,"Look! = עכשיו ← am/is/are + V-ing."],
+["At the moment, they ___ for their final exam.","study","are studying",["study","studied","have studied"],1,"At the moment ← Present Progressive."],
+["I ___ with my cousin this week because my house is being painted.","stay","am staying",["stay","stayed","have stayed"],1,"מצב זמני (this week) ← Present Progressive."],
+["More and more people ___ electric cars these days.","buy","are buying",["buy","bought","had bought"],1,"מגמה שמשתנה (these days) ← Present Progressive."],
+["Why ___ you ___ at me like that?","look","are … looking",["do … look","did … look","have … looked"],1,"קורה ממש עכשיו ← Present Progressive."],
+// 2 Past Simple
+["We ___ the museum last summer.","visit","visited",["have visited","visit","were visiting"],2,"last summer = זמן מוגדר בעבר ← Past Simple."],
+["Shakespeare ___ Romeo and Juliet in the 1590s.","write","wrote",["has written","writes","had written"],2,"זמן מוגדר בעבר ← Past Simple. write-wrote-written."],
+["She ___ her phone two days ago.","lose","lost",["has lost","loses","was losing"],2,"ago ← Past Simple."],
+["___ you ___ the news yesterday?","hear","Did … hear",["Have … heard","Do … hear","Were … hearing"],2,"yesterday ← Did + V1 בשאלה."],
+["They ___ to the party because they were sick.","not come","didn't come",["haven't come","don't come","weren't coming"],2,"עבר פשוט בשלילה ← didn't + V1."],
+["When I was a child, I ___ in Haifa.","live","lived",["have lived","was living","live"],2,"When I was a child = תקופה שהסתיימה ← Past Simple."],
+// 3 Past Progressive
+["I ___ a shower when the phone rang.","take","was taking",["took","have taken","am taking"],3,"פעולה ארוכה שנקטעה (when + Past Simple) ← was/were + V-ing."],
+["At 8 o'clock last night, we ___ dinner.","have","were having",["had","have had","are having"],3,"נקודת זמן בעבר באמצע פעולה ← Past Progressive."],
+["While she ___ , she saw an old friend.","shop","was shopping",["shopped","has shopped","shops"],3,"while + פעולה ממושכת ← Past Progressive."],
+["The sun ___ and the birds were singing.","shine","was shining",["shone","has shone","shines"],3,"תיאור רקע בסיפור ← Past Progressive."],
+["What ___ you ___ when the lights went out?","do","were … doing",["did … do","have … done","are … doing"],3,"מה היה בתהליך כשקרה משהו ← Past Progressive."],
+["They ___ football when it started to rain.","play","were playing",["played","have played","play"],3,"פעולה ממושכת שנקטעה ← Past Progressive."],
+// 4 Present Perfect
+["I ___ never ___ sushi.","eat","have … eaten",["did … eat","had … eaten","am … eating"],4,"never = ניסיון חיים ← have + V3."],
+["She ___ in Tel Aviv since 2019.","live","has lived",["lived","lives","is living"],4,"since + עד היום ← Present Perfect."],
+["___ you ___ your homework yet?","finish","Have … finished",["Did … finish","Do … finish","Had … finished"],4,"yet בשאלה ← Present Perfect."],
+["Scientists ___ just ___ a new species of frog.","discover","have … discovered",["did … discover","are … discovering","had … discovered"],4,"just ← Present Perfect."],
+["This is the best book I ___ ever ___.","read","have … read",["did … read","had … read","am … reading"],4,"the best … ever ← Present Perfect."],
+["Oh no! I ___ my keys. I can't open the door.","lose","have lost",["lost","lose","had lost"],4,"תוצאה בהווה (אני לא יכול להיכנס) ← Present Perfect."],
+// 5 Present Perfect Progressive
+["I ___ for you for over an hour!","wait","have been waiting",["waited","am waiting","had waited"],5,"for over an hour + עדיין ← have been + V-ing."],
+["She is tired because she ___ all morning.","run","has been running",["ran","runs","had run"],5,"תוצאה של פעולה ממושכת עד עכשיו ← Present Perfect Progressive."],
+["How long ___ you ___ English?","learn","have … been learning",["did … learn","are … learning","had … been learning"],5,"How long + עד עכשיו ← have been + V-ing."],
+["It ___ since Monday, and the streets are flooded.","rain","has been raining",["rained","is raining","had rained"],5,"since Monday + עדיין יורד ← Present Perfect Progressive."],
+["They ___ on this project for three months.","work","have been working",["worked","work","will work"],5,"for three months + עדיין ← Present Perfect Progressive."],
+["Your eyes are red. ___ you ___?","cry","Have … been crying",["Did … cry","Are … crying","Do … cry"],5,"סימן בהווה לפעולה ממושכת ← Present Perfect Progressive."],
+// 6 Past Perfect
+["When we arrived, the film ___ already ___.","start","had … started",["has … started","was … starting","did … start"],6,"קרה לפני פעולה אחרת בעבר ← had + V3."],
+["She ___ never ___ the sea before she moved to Eilat.","see","had … seen",["has … seen","did … see","was … seeing"],6,"before + עבר ← Past Perfect."],
+["By the time the police came, the thief ___.","escape","had escaped",["escaped","has escaped","was escaping"],6,"By the time + עבר ← Past Perfect."],
+["I didn't go to the movie because I ___ it.","already see","had already seen",["have already seen","already saw","was already seeing"],6,"הסיבה קרתה קודם ← Past Perfect."],
+["After he ___ his work, he went home.","finish","had finished",["has finished","finishes","was finishing"],6,"After + הפעולה הראשונה ← Past Perfect."],
+["They told me that they ___ the prize.","win","had won",["have won","win","were winning"],6,"דיבור עקיף על העבר ← Past Perfect."],
+// 7 Past Perfect Progressive
+["He was exhausted because he ___ for ten hours.","drive","had been driving",["has been driving","drove","was driving"],7,"משך עד נקודה בעבר ← had been + V-ing."],
+["They ___ for two hours when the bus finally came.","wait","had been waiting",["have been waiting","waited","are waiting"],7,"for two hours + when בעבר ← Past Perfect Progressive."],
+["The ground was wet. It ___ all night.","rain","had been raining",["has been raining","rained","is raining"],7,"סיבה ממושכת למצב בעבר ← Past Perfect Progressive."],
+["She ___ there for five years before she got promoted.","work","had been working",["has been working","works","will be working"],7,"משך לפני אירוע בעבר ← Past Perfect Progressive."],
+["How long ___ you ___ before you found the answer?","search","had … been searching",["have … been searching","did … search","are … searching"],7,"משך עד נקודה בעבר ← had been + V-ing."],
+["We ___ only ___ for a few minutes when the teacher came in.","talk","had … been talking",["have … been talking","were … talk","are … talking"],7,"משך עד שנכנס המורה ← Past Perfect Progressive."],
+// 8 will
+["I think robots ___ many jobs in the future.","do","will do",["are doing","did","have done"],8,"I think + תחזית ← will + V1."],
+["\"The phone is ringing.\" \"I ___ it!\"","answer","will answer",["am going to answer","answered","answer"],8,"החלטה ספונטנית עכשיו ← will."],
+["Don't worry, I ___ anyone your secret.","not tell","won't tell",["don't tell","didn't tell","haven't told"],8,"הבטחה ← will / won't."],
+["Perhaps she ___ us tomorrow.","call","will call",["calls","called","has called"],8,"Perhaps + עתיד ← will."],
+["I'm sure you ___ the exam.","pass","will pass",["passed","are passing","have passed"],8,"I'm sure + תחזית ← will."],
+["If it rains, we ___ at home.","stay","will stay",["stayed","would stay","stay"],8,"First Conditional: If + הווה, will + V1."],
+// 9 going to
+["We ___ a new car next month. We've already chosen one.","buy","are going to buy",["will buy","bought","have bought"],9,"תוכנית שכבר הוחלטה ← be going to."],
+["Look at those black clouds! It ___.","rain","is going to rain",["will rain","rains","rained"],9,"תחזית לפי מה שרואים עכשיו ← going to."],
+["She has bought paint. She ___ her room.","paint","is going to paint",["will paint","paints","painted"],9,"כוונה מתוכננת (קנתה צבע) ← going to."],
+["What ___ you ___ to study after school?","go","are … going",["will … go","do … go","did … go"],9,"תוכניות לעתיד ← be going to."],
+["Watch out! You ___ fall!","go","are going to",["will","went","have"],9,"סכנה שרואים עכשיו ← going to."],
+["I ___ to London in August. I booked the tickets yesterday.","fly","am going to fly",["will fly","flew","fly"],9,"תוכנית סגורה ← going to (או Present Progressive)."],
+// 10 Future Progressive
+["This time tomorrow, I ___ on a beach in Greece.","lie","will be lying",["will lie","am lying","lay"],10,"This time tomorrow ← will be + V-ing."],
+["Don't call at 9 – we ___ dinner then.","have","will be having",["will have had","have","had"],10,"באמצע פעולה בזמן מסוים בעתיד ← Future Progressive."],
+["At noon on Friday, she ___ her final exam.","take","will be taking",["takes","took","has taken"],10,"נקודת זמן בעתיד באמצע פעולה ← Future Progressive."],
+["In ten years, people ___ in self-driving cars.","travel","will be traveling",["travel","traveled","have traveled"],10,"תמונה של מצב מתמשך בעתיד ← Future Progressive."],
+["When you arrive, I ___ for you at the gate.","wait","will be waiting",["waited","wait","have waited"],10,"פעולה ממושכת כשמשהו יקרה ← Future Progressive."],
+["Next week at this time, they ___ across Europe.","drive","will be driving",["drove","drive","had driven"],10,"Next week at this time ← Future Progressive."],
+// 11 Future Perfect
+["By next June, I ___ high school.","finish","will have finished",["will finish","finished","have finished"],11,"By + זמן בעתיד ← will have + V3."],
+["By the time you get home, I ___ dinner.","cook","will have cooked",["cooked","have cooked","cook"],11,"יסתיים לפני נקודה בעתיד ← Future Perfect."],
+["By 2040, scientists ___ a cure for this disease.","find","will have found",["found","have found","find"],11,"By 2040 ← Future Perfect."],
+["She ___ 20 books by the end of the year.","read","will have read",["reads","has read","read"],11,"by the end of the year ← Future Perfect."],
+["The film starts at 8. By then, we ___ our homework.","do","will have done",["did","have done","do"],11,"By then ← will have + V3."],
+["By the time he retires, he ___ here for 40 years.","work","will have worked",["worked","works","has worked"],11,"By the time + עתיד ← Future Perfect."]
+];
+const IRR=[["be","was / were","been","להיות"],["become","became","become","להפוך ל-"],["begin","began","begun","להתחיל"],["break","broke","broken","לשבור"],["bring","brought","brought","להביא"],["build","built","built","לבנות"],["buy","bought","bought","לקנות"],["catch","caught","caught","לתפוס"],["choose","chose","chosen","לבחור"],["come","came","come","לבוא"],["cost","cost","cost","לעלות (מחיר)"],["cut","cut","cut","לחתוך"],["do","did","done","לעשות"],["draw","drew","drawn","לצייר"],["drink","drank","drunk","לשתות"],["drive","drove","driven","לנהוג"],["eat","ate","eaten","לאכול"],["fall","fell","fallen","ליפול"],["feel","felt","felt","להרגיש"],["fight","fought","fought","להילחם"],["find","found","found","למצוא"],["fly","flew","flown","לטוס"],["forget","forgot","forgotten","לשכוח"],["forgive","forgave","forgiven","לסלוח"],["get","got","got / gotten","לקבל"],["give","gave","given","לתת"],["go","went","gone","ללכת"],["grow","grew","grown","לגדול"],["have","had","had","שיש ל-"],["hear","heard","heard","לשמוע"],["hide","hid","hidden","להחביא"],["hold","held","held","להחזיק"],["keep","kept","kept","לשמור"],["know","knew","known","לדעת"],["lead","led","led","להוביל"],["leave","left","left","לעזוב"],["lend","lent","lent","להשאיל"],["let","let","let","להרשות"],["lose","lost","lost","לאבד"],["make","made","made","לעשות/להכין"],["mean","meant","meant","להתכוון"],["meet","met","met","לפגוש"],["pay","paid","paid","לשלם"],["put","put","put","לשים"],["read","read","read","לקרוא"],["ride","rode","ridden","לרכוב"],["rise","rose","risen","לעלות"],["run","ran","run","לרוץ"],["say","said","said","לומר"],["see","saw","seen","לראות"],["sell","sold","sold","למכור"],["send","sent","sent","לשלוח"],["shake","shook","shaken","לנער"],["shoot","shot","shot","לירות"],["show","showed","shown","להראות"],["sing","sang","sung","לשיר"],["sit","sat","sat","לשבת"],["sleep","slept","slept","לישון"],["speak","spoke","spoken","לדבר"],["spend","spent","spent","לבלות/להוציא"],["stand","stood","stood","לעמוד"],["steal","stole","stolen","לגנוב"],["swim","swam","swum","לשחות"],["take","took","taken","לקחת"],["teach","taught","taught","ללמד"],["tear","tore","torn","לקרוע"],["tell","told","told","לספר"],["think","thought","thought","לחשוב"],["throw","threw","thrown","לזרוק"],["understand","understood","understood","להבין"],["wake","woke","woken","להתעורר"],["wear","wore","worn","ללבוש"],["win","won","won","לנצח"],["write","wrote","written","לכתוב"]];
+let tp={mode:"choose",f:"all",q:null,irrView:"drill"};
+const TPM={choose:"בחר צורה",type:"כתוב את הפועל",ident:"זהה את הזמן",irr:"פעלים חריגים"};
+const TPF={all:"כל הזמנים",present:"הווה",past:"עבר",future:"עתיד",ps:"Simple מול Progressive",pf:"Past Simple מול Present Perfect"};
+function tpPool(){const f=tp.f;return TPQ.filter(q=>f==="all"||(f==="ps"?[0,1,2,3].includes(q[4]):f==="pf"?[2,4].includes(q[4]):T[q[4]].f===f))}
+const tpNorm=s=>(" "+s.toLowerCase().replace(/[’']/g,"'").replace(/…|\.\.\./g," ").replace(/[?!.,"]/g," ")+" ").replace(/\bwon't\b/g,"will not").replace(/\bcan't\b/g,"can not").replace(/\b(\w+)n't\b/g,"$1 not").replace(/\bi'm\b/g,"i am").replace(/\b(\w+)'re\b/g,"$1 are").replace(/\b(\w+)'ve\b/g,"$1 have").replace(/\b(\w+)'ll\b/g,"$1 will").replace(/\b(he|she|it)'s\b/g,"$1 is").replace(/\b(\w+)'d\b/g,"$1 had").replace(/traveling/g,"travelling").replace(/\s+/g," ").trim();
+function tPractice(){
+ const box=$("gb");
+ const head=`<div class="chips" id="tpm" style="margin-top:0">${Object.entries(TPM).map(([k,v])=>`<button data-m="${k}" aria-pressed="${tp.mode===k}">${v}</button>`).join("")}</div>`+(tp.mode==="irr"?"":`<div class="row" style="justify-content:center;margin:6px 0 10px"><label class="muted" for="tpf">נושא:</label> <select id="tpf" style="font:inherit;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)">${Object.entries(TPF).map(([k,v])=>`<option value="${k}" ${tp.f===k?"selected":""}>${v}</option>`).join("")}</select></div>`);
+ const bindHead=()=>{$("tpm").onclick=e=>{const b=e.target.closest("button");if(b){tp.mode=b.dataset.m;tp.q=null;tPractice()}};const f=$("tpf");if(f)f.onchange=()=>{tp.f=f.value;tp.q=null;tPractice()}};
+ if(tp.mode==="irr")return irrDrill(box,head,bindHead);
+ if(!tp.q){const p=tpPool();tp.q={qs:shuf(p).slice(0,Math.min(12,p.length)),i:0,score:0,res:[]}}
+ const s=tp.q,x=s.qs[s.i],key="tp_"+tp.mode;
+ const steps=`<div class="steps">${s.qs.map((_,i)=>`<i class="${i<s.i?(s.res[i]?"d":"c"):""}"></i>`).join("")}</div>`;
+ if(!x){if(!store.best[key]||s.score>store.best[key]){store.best[key]=s.score;save()}
+  box.innerHTML=head+`<div class="end">${steps}<div class="big">${s.score}/${s.qs.length}</div><p>${s.score>=s.qs.length*.8?"מצוין! הזמנים אצלך ביד.":"כדאי לחזור על ההסבר של הזמנים שטעית בהם ולנסות שוב."} שיא: ${store.best[key]}</p><div class="rules" style="text-align:right">${s.qs.map((q,i)=>s.res[i]?"":`<div class="rule"><div><b>${T[q[4]].n}</b></div><div class="en">${esc(q[0].replace("___",q[2].replace("…","___")))}</div></div>`).join("")}</div><button class="pri" id="tpr" style="margin-top:14px">סיבוב חדש</button></div>`;
+  bindHead();$("tpr").onclick=()=>{tp.q=null;tPractice()};return}
+ const sentFilled=(()=>{const parts=x[2].split(" … ");if(parts.length===2){const t=x[0].split("___");return t[0]+parts[0]+t[1]+parts[1]+(t[2]||"")}return x[0].replace("___",x[2])})();
+ let q="",ctl="";
+ if(tp.mode==="choose"){q=`<div class="sent en">${esc(x[0]).replaceAll("___",'<span class="blank">&nbsp;?&nbsp;</span>')} <span class="muted">(${esc(x[1])})</span></div><p class="muted" style="text-align:center">בחר את הצורה הנכונה</p>`;
+  ctl=`<div class="opts" id="tpo">${shuf([x[2],...x[3]]).map(o=>`<button class="en">${esc(o)}</button>`).join("")}</div>`}
+ if(tp.mode==="type"){q=`<div class="sent en">${esc(x[0]).replaceAll("___",'<span class="blank">&nbsp;?&nbsp;</span>')} <span class="muted">(${esc(x[1])})</span></div><p class="muted" style="text-align:center">כתוב את צורת הפועל המתאימה${x[2].includes("…")?" – בשני חלקים, עם רווח ביניהם (למשל: have finished)":""}</p>`;
+  ctl=`<form id="tpt" class="row" style="justify-content:center;margin-top:14px"><input id="tpi" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:20px Rubik,Arial,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-width:min(320px,80vw)"><button class="blue">בדוק</button></form>`}
+ if(tp.mode==="ident"){q=`<div class="sent en">${esc(sentFilled)}</div><p class="muted" style="text-align:center">באיזה זמן הפועל <b class="en">${esc(x[2])}</b>?</p>`;
+  const wr=shuf(T.map((_,i)=>i).filter(i=>i!==x[4])).slice(0,3);ctl=`<div class="opts" id="tpo">${shuf([x[4],...wr]).map(i=>`<button data-t="${i}"><span class="en">${T[i].n}</span><br><small>${T[i].h}</small></button>`).join("")}</div>`}
+ box.innerHTML=head+`<div class="meta"><span>שאלה ${s.i+1} מתוך ${s.qs.length}</span><span>נקודות: ${s.score}</span></div>${steps}${q}${ctl}<div class="fb" id="tpfb"></div>`;
+ bindHead();
+ const done=(ok,b)=>{s.lock=true;if(ok)s.score++;s.res.push(ok);
+  $("tpfb").innerHTML=`<p style="margin:0 0 6px">${ok?"נכון! ":"לא נכון. "}${tp.mode!=="choose"&&!ok?`התשובה: <b class="en">${esc(x[2])}</b>. `:""}${esc(x[5])}</p><p class="muted en" style="margin:0 0 10px">${esc(sentFilled)}</p><button class="blue" id="tpn">הבא ←</button>`;
+  $("tpn").onclick=()=>{s.lock=false;s.i++;tPractice()};$("tpn").focus()};
+ if(tp.mode==="type"){const i=$("tpi");i.focus();$("tpt").onsubmit=e=>{e.preventDefault();if(s.lock||!i.value.trim())return;const ok=tpNorm(i.value)===tpNorm(x[2]);i.disabled=true;i.style.borderColor=ok?"var(--ok)":"var(--coral)";done(ok)}}
+ else $("tpo").onclick=e=>{const b=e.target.closest("button");if(!b||s.lock)return;
+  const isR=c=>tp.mode==="ident"?+c.dataset.t===x[4]:c.textContent===x[2];
+  [...$("tpo").children].forEach(c=>{if(isR(c))c.classList.add("right")});const ok=isR(b);if(!ok)b.classList.add("wrong");done(ok)};
+}
+function irrDrill(box,head,bindHead){
+ const sub=`<div class="chips" id="irv" style="margin-top:0">${[["drill","תרגול V2 / V3"],["table","טבלה"]].map(([k,v])=>`<button data-v="${k}" aria-pressed="${tp.irrView===k}">${v}</button>`).join("")}</div>`;
+ const bindSub=()=>{bindHead();$("irv").onclick=e=>{const b=e.target.closest("button");if(b){tp.irrView=b.dataset.v;tp.q=null;tPractice()}}};
+ if(tp.irrView==="table"){box.innerHTML=head+sub+`<div class="tip">V1 = צורת בסיס · V2 = Past Simple · V3 = Past Participle (אחרי have / had / be בסביל).</div><div style="overflow-x:auto"><table class="en" dir="ltr" style="width:100%;border-collapse:collapse;font-size:16px"><thead><tr>${["V1","V2","V3",""].map(h=>`<th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">${h}</th>`).join("")}</tr></thead><tbody>${IRR.map(r=>`<tr>${r.map((c,j)=>`<td style="padding:7px 8px;border-bottom:1px solid var(--line);${j===3?"direction:rtl;text-align:right;font-family:Rubik,sans-serif;color:var(--soft)":j?"font-weight:600":""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;bindSub();return}
+ if(!tp.q)tp.q={qs:shuf(IRR).slice(0,10),i:0,score:0,res:[]};
+ const s=tp.q,x=s.qs[s.i];
+ const steps=`<div class="steps">${s.qs.map((_,i)=>`<i class="${i<s.i?(s.res[i]?"d":"c"):""}"></i>`).join("")}</div>`;
+ if(!x){if(!store.best.tp_irr||s.score>store.best.tp_irr){store.best.tp_irr=s.score;save()}
+  box.innerHTML=head+sub+`<div class="end">${steps}<div class="big">${s.score}/${s.qs.length}</div><p>פעלים שכתבת נכון (V2 וגם V3). שיא: ${store.best.tp_irr}</p><button class="pri" id="tpr">סיבוב חדש</button></div>`;bindSub();$("tpr").onclick=()=>{tp.q=null;tPractice()};return}
+ const inp=(id,ph)=>`<input id="${id}" placeholder="${ph}" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:20px Rubik,Arial,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(200px,38vw)">`;
+ box.innerHTML=head+sub+`<div class="meta"><span>פועל ${s.i+1} מתוך ${s.qs.length}</span><span>נקודות: ${s.score}</span></div>${steps}<div class="q"><span class="en">${esc(x[0])}</span> <small class="muted">(${esc(x[3])})</small></div><form id="irf" class="row" dir="ltr" style="justify-content:center;margin-top:14px">${inp("i2","V2 – past")}${inp("i3","V3 – participle")}<button class="blue">Check</button></form><div class="fb" id="tpfb"></div>`;
+ bindSub();$("i2").focus();
+ $("irf").onsubmit=e=>{e.preventDefault();if(s.lock)return;const a=$("i2"),b=$("i3");if(!a.value.trim()||!b.value.trim())return;
+  const okv=(v,c)=>c.split(" / ").includes(v.trim().toLowerCase());const o2=okv(a.value,x[1]),o3=okv(b.value,x[2]),ok=o2&&o3;
+  a.disabled=b.disabled=true;a.style.borderColor=o2?"var(--ok)":"var(--coral)";b.style.borderColor=o3?"var(--ok)":"var(--coral)";
+  s.lock=true;if(ok)s.score++;s.res.push(ok);
+  $("tpfb").innerHTML=`<p style="margin:0 0 10px">${ok?"נכון! ":"לא בדיוק. "}<b class="en">${esc(x[0])} – ${esc(x[1])} – ${esc(x[2])}</b></p><button class="blue" id="tpn">הבא ←</button>`;
+  $("tpn").onclick=()=>{s.lock=false;s.i++;tPractice()};$("tpn").focus()};
 }
 
 /* ---------- writing ---------- */
@@ -1808,15 +1951,37 @@ q:[
 ];
 let rd={sec:"how",pi:0,ans:{},done:false,self:{}};
 function readG(){
- const S={how:"איך ניגשים לטקסט",types:"סוגי שאלות ואיך עונים",tips:"טיפים לבחינה",prac:"תרגול טקסטים"};
+ const S={how:"איך ניגשים לטקסט",types:"סוגי שאלות ואיך עונים",tips:"טיפים לבחינה",prac:"תרגול טקסטים",exams:"בגרויות קודמות"};
  let body="";
  if(rd.sec==="how")body=`<div class="tip">בשאלון הבנת הנקרא (כמו במודול G) הניקוד הוא על הבנה ועל דיוק. שיטה קבועה לכל טקסט חוסכת זמן ומונעת טעויות.</div><div class="rules">${RSTEPS.map(([a,b],i)=>`<div class="rule" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><b style="width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:18px">${i+1}</b><div><h3 style="color:inherit">${a}</h3><span class="muted">${b}</span></div></div>`).join("")}</div>`;
  if(rd.sec==="types")body=`<div class="tgrid">${QTYPES.map(([e,h,t])=>`<article class="tc"><div class="nm"><h3 class="en">${e}</h3><span>${h}</span></div><div>${t}</div></article>`).join("")}</div>`;
  if(rd.sec==="tips")body=`<ul class="exs" style="font-size:17px">${RTIPS.map(t=>`<li style="margin-top:12px">${t}</li>`).join("")}</ul><p class="note">המבנה והניקוד המדויקים של השאלון משתנים משנה לשנה – כדאי לתרגל גם על בחינות קודמות מאתר משרד החינוך ולבדוק עם המורה.</p>`;
  if(rd.sec==="prac")body=practiceHTML();
+ if(rd.sec==="exams")body=examsHTML();
  view.innerHTML=`<h2>הבנת הנקרא – מודול G</h2><p class="muted" style="margin:0">איך לקרוא טקסט, איך לענות על כל סוג שאלה, ותרגול עם תשובות.</p><div class="chips" id="rch">${Object.entries(S).map(([k,v])=>`<button data-s="${k}" aria-pressed="${rd.sec===k}">${v}</button>`).join("")}</div><div id="rb">${body}</div>`;
  $("rch").onclick=e=>{const b=e.target.closest("button");if(b){rd.sec=b.dataset.s;readG()}};
  if(rd.sec==="prac")bindPractice();
+}
+const EXL=[
+ ["משרד החינוך (רשמי)",[
+  ["מאגר בחינות הבגרות – שאלונים מכל המועדים","https://pop.education.gov.il/matriculation-exams-final-projects/matriculation-exams-final-projects/","האתר הרשמי. מחפשים \"אנגלית\" ואת מספר השאלון, למשל 016582 (מודול G)."],
+  ["הצעות מענה רשמיות (אחרי כל מועד)","https://meyda.education.gov.il/bagptr/","תשובות לדוגמה שמשרד החינוך מפרסם לשאלונים באנגלית."],
+  ["חלוקת הטקסטים לטרקים – קיץ 2026","https://meyda.education.gov.il/files/Exams/TrecksEnglishSum2026.pdf","איזה טקסט מתאים לאיזה מסלול בכל שאלון."],
+  ["חלוקת הטקסטים לטרקים – חורף 2026","https://meyda.education.gov.il/files/pop/0files/english/Chativa-Elyona/TracksEnglishWin2026.pdf",""]]],
+ ["אתרים עם שאלונים ופתרונות (לא רשמיים)",[
+  ["גאיה – כל שאלוני מודול G (016582) עם פתרונות","https://www.guyai.co.il/bagrut/english/016582","בחינות משנת 2021 ואילך, לכל מועד."],
+  ["דיביצ'י – כל המודולים, שאלונים 2016–2026","https://www.divici.co.il/bagrut/english/",""],
+  ["דיביצ'י – מודול G","https://www.divici.co.il/bagrut/english/module-g/",""]]],
+ ["קבצי PDF של מועדים ספציפיים (016582)",[
+  ["שאלון קיץ 2022 (קידום)","https://www.kidum.com/wp-content/uploads/2023/07/%D7%A9%D7%90%D7%9C%D7%95%D7%9F-%D7%91%D7%97%D7%99%D7%A0%D7%AA-%D7%91%D7%92%D7%A8%D7%95%D7%AA-%D7%91%D7%90%D7%A0%D7%92%D7%9C%D7%99%D7%AA-16582-%D7%9E%D7%95%D7%A2%D7%93-%D7%90-5-%D7%99%D7%97%D7%9C-%D7%A7%D7%99%D7%A5-2022-G.pdf",""],
+  ["פתרון חורף 2023 (גבע)","https://files.geva.co.il/geva_website/uploads/2023/01/%D7%A4%D7%AA%D7%A8%D7%95%D7%9F-16582-%D7%97%D7%95%D7%A8%D7%A3-23.pdf",""],
+  ["פתרון קיץ 2023 (גבע)","https://files.geva.co.il/geva_website/uploads/2023/05/%D7%A4%D7%AA%D7%A8%D7%95%D7%9F-16582-%D7%A7%D7%99%D7%A5-23-1.pdf",""],
+  ["פתרון קיץ 2024 (גבע)","https://files.geva.co.il/geva_website/uploads/2024/06/%D7%A4%D7%AA%D7%A8%D7%95%D7%9F-16582.pdf",""]]]
+];
+function examsHTML(){
+ return `<div class="tip"><b>איך לתרגל עם בחינה אמיתית:</b> הדפס או פתח את השאלון, שים טיימר לזמן של הבחינה, ענה באותם תנאים כמו בבחינה (כולל המילון שמותר לך), ורק בסוף בדוק מול הפתרון. רשום אילו סוגי שאלות הכי קשים לך וחזור עליהם בלשונית "סוגי שאלות".</div>
+ ${EXL.map(([h,l])=>`<h3 style="margin:22px 0 10px">${h}</h3><div class="rules">${l.map(([t,u,d])=>`<a class="rule" href="${u}" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;color:inherit"><b style="color:var(--blue)">${t} ↗</b>${d?`<div class="muted" style="margin-top:4px">${d}</div>`:""}</a>`).join("")}</div>`).join("")}
+ <p class="note">מספרי השאלונים באנגלית 5 יח"ל: מודול E – 016471, מודול G – 016582 (לפי מסמכי משרד החינוך; כדאי לוודא מול המורה, כי המספרים יכולים להשתנות). הקישורים מובילים לאתרים חיצוניים; האתרים הלא-רשמיים אינם קשורים למשרד החינוך, והתוכן והזמינות שלהם יכולים להשתנות.</p>`;
 }
 function practiceHTML(){
  const P=PASS[rd.pi];
