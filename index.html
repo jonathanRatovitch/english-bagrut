@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>אנגלית לבגרות 5 יח"ל – תרגול מילים, דקדוק, חיבור ו-COBE</title>
 <meta name="description" content="אפליקציה חינמית לתרגול אנגלית לבגרות 5 יחידות לכיתה י&quot;ב: כמעט 1,000 מילים ב-22 פרקים (Band III, מילות קישור, צירופי פועל, מילים מהוראות הבחינה), כרטיסיות, משחק זיכרון, חידונים, הבנת הנקרא במודול G, הסברי דקדוק וזמנים, כתיבת חיבור ותרגול בחינה בעל פה COBE עם הקלטה.">
@@ -216,7 +218,7 @@ body.locked{overflow:hidden}
   <label class="chk" for="only"><input type="checkbox" id="only"> רק מילים שעוד לא יודע</label>
  </div>
  <section id="view" class="panel" aria-live="polite"></section>
- <p class="note">רשימת המילים נבחרה בהשראת אוצר המילים של Band III, מילות הקישור ונושאים נפוצים בבגרות 5 יח"ל; אינה רשימה רשמית של משרד החינוך. ההתקדמות נשמרת בדפדפן הזה בלבד.</p>
+ <p class="note">רשימת המילים נבחרה בהשראת אוצר המילים של Band III, מילות הקישור ונושאים נפוצים בבגרות 5 יח"ל; אינה רשימה רשמית של משרד החינוך. ההתקדמות נשמרת בחשבון שלך.</p>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -2087,7 +2089,7 @@ $("cnt").onchange=reset;
 const PREMIUM={price:"14.90 ₪",period:"חד-פעמי, עד סוף שנת הלימודים",payUrl:""}; // payUrl: payment link, once one exists
 const FREE_COBE=3; // free COBE practices per day
 const ADS_CLIENT=""; // AdSense ca-pub-… id, once approved
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const isPrem=()=>!!(typeof AU!=="undefined"&&AU.premium);
 function cobeLeft(){if(isPrem())return Infinity;const c=store.best.cobeDay;return Math.max(0,FREE_COBE-(c&&c.d===today()?c.n:0))}
 function quotaLine(){if(isPrem())return `<p class="tip" style="margin-top:20px">⭐ <b>פרימיום פעיל</b> – תרגול COBE ללא הגבלה.</p>`;
@@ -2098,7 +2100,7 @@ function startCobe(kind){
  newExam(kind);cobe()}
 let adsOn=false;
 function ads(){if(isPrem()||!ADS_CLIENT||adsOn)return;adsOn=true;const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS_CLIENT;document.head.appendChild(sc)}
-async function loadPrem(u){AU.premium=false;try{const s=await fbDb.collection("premium").doc(u.uid).get();const d=s.exists&&s.data();AU.premium=!!(d&&d.active&&(!d.until||d.until.toDate()>new Date()))}catch(e){}
+async function loadPrem(u){AU.premium=false;try{const s=await fbDb.collection("premium").doc(u.uid).get();const d=s.exists&&s.data();const un=d&&d.until,exp=!un?null:typeof un.toDate==="function"?un.toDate():new Date(un);AU.premium=!!(d&&d.active===true&&(!exp||isNaN(exp)||exp>new Date()))}catch(e){}
  document.body.classList.toggle("prem",AU.premium)}
 /* premium popup: shows at random (about 1 in 3) when a practice round ends */
 const seenEnd=new WeakSet();
@@ -2114,7 +2116,7 @@ function premium(why){
  ${AU.premium?`<div class="end"><div class="big">⭐</div><p><b>הפרימיום שלך פעיל.</b> תודה על התמיכה!</p></div>`:`
  <div class="tgrid" style="margin-top:16px"><article class="tc"><h3>חינם</h3><ul class="exs"><li>כל המשחקים, המילים, הדקדוק והחיבור</li><li>${FREE_COBE} תרגולי COBE ביום</li><li>עם פרסומות</li></ul></article>
  <article class="tc" style="border:3px solid var(--sun)"><span class="fam" style="background:var(--coral)">מומלץ</span><h3>⭐ פרימיום</h3><ul class="exs"><li><b>תרגול COBE ללא הגבלה</b></li><li><b>בלי פרסומות</b></li><li>כל מה שיש בחינם</li></ul><div class="big" style="font-size:34px;margin:8px 0 0">${PREMIUM.price}</div><p class="muted" style="margin:0">${PREMIUM.period}</p></article></div>
- <div class="row" style="margin-top:18px">${PREMIUM.payUrl?`<a class="pri" href="${PREMIUM.payUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 28px;border-radius:14px;text-decoration:none;font-size:19px">לתשלום ←</a>`:`<p class="tip" style="margin:0">התשלום עדיין לא פתוח – פרימיום יגיע בקרוב.</p>`}</div>
+ <div class="row" style="margin-top:18px">${PREMIUM.payUrl?`<a class="pri" href="${PREMIUM.payUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 28px;border-radius:14px;text-decoration:none;font-size:19px">לתשלום ←</a>`:`<p class="tip" style="margin:0">התשלום עדיין לא פתוח – פרימיום יגיע בקרוב.</p>`}</div>
  ${PREMIUM.payUrl?`<p class="muted" style="text-align:center">אחרי התשלום הפרימיום יופעל בחשבון <b dir="ltr">${esc(u?u.email:"")}</b> תוך יום עבודה. בתשלום כתוב את האימייל הזה.</p>`:""}`}
  <div class="row" style="margin-top:14px"><button class="sec" id="pBack">חזרה</button></div>
  <p class="note">קוד משתמש (לתמיכה): <span dir="ltr">${esc(u?u.uid:"")}</span></p>`;
@@ -2128,7 +2130,8 @@ const AU={user:null,name:"",timer:null,busy:false,again:false,registering:false}
 const PWR=[["len","לפחות 8 תווים",p=>p.length>=8],["up","אות גדולה (A-Z)",p=>/[A-Z]/.test(p)],["lo","אות קטנה (a-z)",p=>/[a-z]/.test(p)],["num","מספר (0-9)",p=>/[0-9]/.test(p)],["sym","סימן (למשל ! @ # $ %)",p=>/[^A-Za-z0-9\s]/.test(p)]];
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const snapData=()=>({known:[...known],best:store.best,w:{topic:wr.topic,text:wr.text,target:wr.target}});
-function applyData(d){d=d||{};known.clear();(d.known||[]).forEach(w=>known.add(w));store.best=Object.assign({},d.best||{});const w=d.w||{};wr.topic=w.topic||TOPICS[0];wr.text=w.text||"";wr.target=w.target||140}
+function cleanBest(b){const o={};if(!b||typeof b!=="object")return o;for(const[k,v]of Object.entries(b)){if(!/^[\w-]{1,40}$/.test(k))continue;if(typeof v==="number"&&isFinite(v))o[k]=Math.max(0,Math.min(100000,Math.round(v)));else if(k==="cobeDay"&&v&&typeof v.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&typeof v.n==="number")o[k]={d:v.d,n:Math.max(0,Math.min(1000,Math.round(v.n)))}}return o}
+function applyData(d){d=d||{};known.clear();const wd=new Set(ALL.map(x=>x.w));(Array.isArray(d.known)?d.known:[]).forEach(w=>{if(typeof w==="string"&&wd.has(w))known.add(w)});store.best=cleanBest(d.best);const w=d.w||{};wr.topic=TOPICS.includes(w.topic)?w.topic:TOPICS[0];wr.text=typeof w.text==="string"?w.text.slice(0,20000):"";wr.target=[80,100,120,140,160,180].includes(+w.target)?+w.target:140}
 function legacy(){const d={known:[],best:{},w:{}};try{const s=JSON.parse(localStorage.getItem("eb5")||"{}");d.known=s.known||[];d.best=s.best||{}}catch(e){}try{d.w=JSON.parse(localStorage.getItem("eb5w")||"{}")}catch(e){}return d}
 const userDoc=()=>fbDb.collection("users").doc(AU.user.uid);
 function persist(){if(!AU.user)return;clearTimeout(AU.timer);AU.timer=setTimeout(flush,1200);syncMsg("שומר…")}
@@ -2156,7 +2159,7 @@ function authStart(){
 async function enterUser(u){
  AU.user=u;authShow(`<div class="end"><h2>טוען את ההתקדמות שלך…</h2></div>`);
  let d=null;try{const s=await userDoc().get();if(s.exists)d=s.data()}catch(e){}
- AU.name=(d&&d.name)||u.displayName||u.email.split("@")[0];
+ AU.name=String((d&&typeof d.name==="string"&&d.name)||u.displayName||u.email.split("@")[0]).slice(0,30);
  applyData(d&&d.progress);
  await loadPrem(u);ads();
  A.hidden=true;document.body.classList.remove("locked");
@@ -2211,7 +2214,7 @@ function regScreen(pref=""){
  $("rPass").oninput=chk;
  $("toLog").onclick=()=>loginScreen($("rEmail").value);
  $("rf").onsubmit=async e=>{e.preventDefault();errBox("rErr","");
-  const name=$("rName").value.trim(),em=$("rEmail").value.trim().toLowerCase(),pw=$("rPass").value;
+  const name=$("rName").value.trim().slice(0,30),em=$("rEmail").value.trim().toLowerCase(),pw=$("rPass").value;
   if(!name)return errBox("rErr","הכנס שם.");
   if(!emailOk(em))return errBox("rErr","כתובת האימייל לא תקינה.");
   if(!chk())return errBox("rErr","הסיסמה לא עומדת בכל הדרישות שברשימה.");
@@ -2236,7 +2239,7 @@ function account(){const u=AU.user;
  <div class="row"><button class="sec" id="cpj">העתק JSON</button><button class="blue" id="back">חזרה ללמידה</button></div>
  <details style="margin-top:16px"><summary class="muted" style="cursor:pointer">מחיקת החשבון</summary><p>המחיקה תמחק את החשבון ואת כל ההתקדמות. אי אפשר לבטל.</p>${pwField("dPass","הקלד את הסיסמה שלך לאישור","current-password")}<p id="dErr" class="err" hidden></p><button class="pri" id="del" style="margin-top:8px">מחק את החשבון שלי</button></details>`);
  $("an").textContent=AU.name;$("ae").textContent=u.email;$("newName").value=AU.name;$("aj").textContent=JSON.stringify(view,null,2);eyes();
- $("ren").onsubmit=e=>{e.preventDefault();const v=$("newName").value.trim();if(!v)return;AU.name=v;$("an").textContent=v;$("who").querySelector("b").textContent=v;try{u.updateProfile({displayName:v})}catch(_){}persist()};
+ $("ren").onsubmit=e=>{e.preventDefault();const v=$("newName").value.trim().slice(0,30);if(!v)return;AU.name=v;$("an").textContent=v;$("who").querySelector("b").textContent=v;try{u.updateProfile({displayName:v})}catch(_){}persist()};
  $("back").onclick=()=>{A.hidden=true;document.body.classList.remove("locked")};
  $("cpj").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(view,null,2));$("cpj").textContent="הועתק ✓"}catch(e){$("cpj").textContent="לא ניתן להעתיק"}};
  $("del").onclick=async()=>{errBox("dErr","");const pw=$("dPass").value;if(!pw)return errBox("dErr","הקלד את הסיסמה.");
