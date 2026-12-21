@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jonathanratovitch.github.io/english-bagrut/sitemap.xml
