@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>אנגלית לבגרות 5 יח"ל – תרגול מילים, דקדוק, חיבור ו-COBE</title>
-<meta name="description" content="אפליקציה חינמית לתרגול אנגלית לבגרות 5 יחידות לכיתה י&quot;ב: 748 מילים ב-15 פרקים (Band III, מילות קישור, צירופי פועל), כרטיסיות, משחק זיכרון, חידונים, הסברי דקדוק וזמנים, כתיבת חיבור ותרגול בחינה בעל פה COBE עם הקלטה.">
+<meta name="description" content="אפליקציה חינמית לתרגול אנגלית לבגרות 5 יחידות לכיתה י&quot;ב: כמעט 1,000 מילים ב-22 פרקים (Band III, מילות קישור, צירופי פועל, מילים מהוראות הבחינה), כרטיסיות, משחק זיכרון, חידונים, הבנת הנקרא במודול G, הסברי דקדוק וזמנים, כתיבת חיבור ותרגול בחינה בעל פה COBE עם הקלטה.">
 <link rel="canonical" href="https://jonathanratovitch.github.io/english-bagrut/">
 <meta name="theme-color" content="#2448de">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="he_IL">
 <meta property="og:url" content="https://jonathanratovitch.github.io/english-bagrut/">
 <meta property="og:title" content="אנגלית לבגרות 5 יח&quot;ל">
-<meta property="og:description" content="748 מילים, דקדוק וזמנים, חיבור ותרגול COBE – חינם, עם שמירת התקדמות.">
+<meta property="og:description" content="כמעט 1,000 מילים, הבנת הנקרא, דקדוק וזמנים, חיבור ותרגול COBE – חינם, עם שמירת התקדמות.">
 <meta property="og:image" content="https://jonathanratovitch.github.io/english-bagrut/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -188,6 +188,7 @@ body.locked{overflow:hidden}
  </div>
  <nav role="tablist" id="tabs">
   <button role="tab" data-t="cards">כרטיסיות</button>
+  <button role="tab" data-t="read">הבנת הנקרא</button>
   <button role="tab" data-t="grammar">דקדוק וזמנים</button>
   <button role="tab" data-t="write">חיבור</button>
   <button role="tab" data-t="cobe">COBE בעל פה</button>
@@ -346,6 +347,251 @@ const C=[
 ].map(a=>a.length===4?{w:a[0],h:a[1],t:a[2],s:a[3],k:"c"}:{w:a[0],h:a[1],t:a[0]==="despite"?"contrast":"result",s:a[2],k:"c"});
 V.forEach((x,i)=>x.k=i<38?"v1":"v2");
 const MORE={
+ex:[
+["according to","לפי, על פי","According to the text, sleep improves memory."],
+["refer to","להתייחס ל-, לרמוז על","What does the word 'it' refer to?"],
+["paragraph","פסקה","Read the second paragraph again."],
+["line","שורה","Look at lines 10-12."],
+["passage","קטע (טקסט)","The passage describes a new invention."],
+["mention","להזכיר","The writer mentions three reasons."],
+["state","לציין, לקבוע","The article states that prices rose."],
+["claim","לטעון, טענה","The author claims that phones are harmful."],
+["suggest","להציע; לרמוז","The study suggests that music helps."],
+["purpose","מטרה","What is the purpose of paragraph 3?"],
+["main idea","הרעיון המרכזי","What is the main idea of the text?"],
+["conclusion","מסקנה; סיכום","What conclusion can be drawn from the study?"],
+["support","לתמוך, לחזק (טענה)","Give one fact that supports this claim."],
+["example","דוגמה","Give an example from the text."],
+["explain","להסביר","Explain why the plan failed."],
+["complete","להשלים","Complete the sentence below."],
+["circle","להקיף בעיגול","Circle the number of the correct answer."],
+["copy","להעתיק","Copy the words that show the writer's opinion."],
+["in your own words","במילים שלך","Answer in your own words."],
+["based on","בהתבסס על","Based on the text, why did he leave?"],
+["statement","היגד, משפט","Which statement is true?"],
+["true","נכון","Mark the TWO true sentences."],
+["false","לא נכון","Is the statement true or false?"],
+["relevant","רלוונטי","Copy the relevant sentence from the text."],
+["indicate","להצביע על, להראות","What does the result indicate?"],
+["describe","לתאר","Describe the problem in one sentence."],
+["compare","להשוות","The writer compares two cities."],
+["contrast","ניגוד; לנגד","The text contrasts old and new methods."],
+["attitude","גישה, יחס","What is the writer's attitude toward technology?"],
+["tone","טון, נימה","The tone of the article is critical."],
+["reader","קורא","The writer wants the reader to act."],
+["author","מחבר, כותב","The author is a scientist."],
+["title","כותרת","Choose the best title for the text."],
+["fill in","למלא","Fill in the table."],
+["respond","להגיב, לענות","How did the public respond?"]],
+v3:[
+["accessible","נגיש","The building is accessible to wheelchairs."],
+["aggregate","כולל, מצטבר","The aggregate score was 85."],
+["albeit","אם כי","He agreed, albeit reluctantly."],
+["ambiguity","דו-משמעות","The ambiguity of the law caused problems."],
+["anticipation","ציפייה","There was great anticipation before the game."],
+["appropriate","מתאים, הולם","Wear appropriate clothes for the interview."],
+["articulate","לבטא בבהירות; רהוט","She is an articulate speaker."],
+["assert","לטעון בתוקף","He asserted that he was innocent."],
+["bulk","רוב, עיקר","The bulk of the work is done."],
+["capable","מסוגל","She is capable of great things."],
+["clarify","להבהיר","Can you clarify your point?"],
+["coherence","קוהרנטיות, לכידות","The essay lacks coherence."],
+["commodity","מצרך, סחורה","Water is a precious commodity."],
+["compensation","פיצוי","He received compensation for the injury."],
+["conform","להתאים, לציית","Students must conform to school rules."],
+["contradiction","סתירה","There is a contradiction in his story."],
+["controversial","שנוי במחלוקת","It is a controversial decision."],
+["deduce","להסיק","From the clues, we deduced the answer."],
+["denote","לציין, לסמן","The red line denotes the border."],
+["deviate","לסטות","Don't deviate from the plan."],
+["differentiate","להבחין, להבדיל","Children learn to differentiate colors."],
+["distinguish","להבחין בין","Can you distinguish between the twins?"],
+["empirical","אמפירי, מבוסס ניסוי","There is little empirical evidence."],
+["entity","ישות","The company is a separate legal entity."],
+["equivalent","שווה ערך","One dollar is equivalent to about 3.7 shekels."],
+["explicitly","במפורש","The rules explicitly forbid phones."],
+["exploit","לנצל","Some companies exploit workers."],
+["fundamentally","ביסודו","The plan is fundamentally wrong."],
+["hypothetical","היפותטי","Let's consider a hypothetical case."],
+["implicit","מרומז, משתמע","There was an implicit threat in his words."],
+["incidence","שכיחות","The incidence of flu rises in winter."],
+["intervene","להתערב","The teacher intervened to stop the fight."],
+["intrinsic","מהותי, פנימי","Art has intrinsic value."],
+["manipulate","לתמרן, לשלוט","Advertisers manipulate our emotions."],
+["minimal","מינימלי","The damage was minimal."],
+["notwithstanding","למרות","Notwithstanding the rain, the event went on."],
+["offset","לקזז, לאזן","Higher prices offset the lower sales."],
+["parameter","פרמטר, גבול","We must work within these parameters."],
+["predominant","שולט, עיקרי","Blue is the predominant color."],
+["preliminary","מקדים, ראשוני","The preliminary results look good."],
+["presume","להניח","I presume you know the answer."],
+["prior","קודם","No prior experience is needed."],
+["pursuit","מרדף, שאיפה","The pursuit of happiness is a basic right."],
+["reluctance","היסוס, חוסר רצון","He showed reluctance to help."],
+["subsidy","סובסידיה, תמיכה","The government pays a subsidy on bread."],
+["successive","רצוף, עוקב","They won three successive games."],
+["supplement","תוסף; להשלים","He takes vitamin supplements."],
+["suspend","להשעות","The student was suspended for a week."],
+["terminate","לסיים, להפסיק","The contract was terminated."],
+["transmit","לשדר, להעביר","Mosquitoes transmit disease."],
+["underlying","בסיסי, שבבסיס","What is the underlying cause?"],
+["uniform","אחיד; מדים","The rules are uniform for all students."]],
+adv:[
+["virtually","כמעט לגמרי","Virtually everyone has a phone."],
+["merely","רק, גרידא","It was merely a joke."],
+["solely","אך ורק","He is solely responsible for the mistake."],
+["relatively","יחסית","The test was relatively easy."],
+["seemingly","לכאורה","The seemingly simple task took hours."],
+["primarily","בעיקר","The course is primarily for beginners."],
+["increasingly","יותר ויותר","Life is increasingly expensive."],
+["gradually","בהדרגה","The weather gradually improved."],
+["rapidly","במהירות","The city is growing rapidly."],
+["significantly","באופן משמעותי","Prices rose significantly."],
+["thoroughly","ביסודיות","Read the text thoroughly."],
+["deliberately","בכוונה","He deliberately ignored me."],
+["apparently","כנראה, לכאורה","Apparently, the shop is closed."],
+["presumably","ככל הנראה","Presumably, he forgot."],
+["ultimately","בסופו של דבר","Ultimately, the decision is yours."],
+["consistently","באופן עקבי","She consistently gets high grades."],
+["simultaneously","בו זמנית","Two things happened simultaneously."],
+["subsequently","לאחר מכן","He was arrested and subsequently released."],
+["predominantly","בעיקר","The area is predominantly rural."],
+["inevitably","באופן בלתי נמנע","Prices will inevitably rise."],
+["hardly","בקושי","I can hardly hear you."],
+["barely","בקושי","She barely passed the test."],
+["scarcely","כמעט שלא","There was scarcely any food left."],
+["nonetheless","בכל זאת","It was risky; nonetheless, they went."],
+["accordingly","בהתאם","Read the rules and act accordingly."],
+["considerably","במידה ניכרת","The new car is considerably faster."],
+["essentially","למעשה, ביסודו","The two ideas are essentially the same."],
+["frequently","לעיתים קרובות","He frequently travels abroad."],
+["occasionally","מדי פעם","We occasionally eat out."],
+["notably","במיוחד, בעיקר","Many countries, notably France, agreed."],
+["respectively","בהתאמה","Dan and Noa are 16 and 17, respectively."],
+["thereby","ובכך","He saved money, thereby helping his family."]],
+edu:[
+["curriculum","תוכנית לימודים","Coding is now part of the curriculum."],
+["assignment","מטלה","Hand in the assignment on Sunday."],
+["grade","ציון; כיתה","She got a high grade in English."],
+["graduate","לסיים לימודים; בוגר","He graduated from university in 2020."],
+["tuition","שכר לימוד","Tuition fees are very high."],
+["scholarship","מלגה","She won a scholarship to study abroad."],
+["lecture","הרצאה","The lecture lasted two hours."],
+["degree","תואר","She has a degree in biology."],
+["principal","מנהל בית ספר","The principal spoke to the parents."],
+["discipline","משמעת; תחום","The school has strict discipline."],
+["attend","להשתתף, ללמוד ב-","Attending class is mandatory."],
+["enroll","להירשם","Thousands enrolled in the course."],
+["knowledge","ידע","Reading increases your knowledge."],
+["skill","מיומנות","Writing is an important skill."],
+["literacy","אוריינות","Digital literacy is essential today."],
+["illiterate","אנאלפבית","Many adults are still illiterate."],
+["academic","אקדמי","She has excellent academic results."],
+["motivation","מוטיבציה","Lack of motivation is a big problem."],
+["achievement","הישג","Passing the exam was a great achievement."],
+["failure","כישלון","Failure is part of learning."],
+["cheat","להעתיק, לרמות","He was caught cheating on the test."],
+["homework","שיעורי בית","Do your homework before dinner."],
+["semester","סמסטר","The semester ends in June."],
+["institution","מוסד","Universities are institutions of learning."],
+["tutor","מורה פרטי","She hired a tutor for math."],
+["dropout","נושר","The school has a low dropout rate."],
+["gifted","מחונן","The program is for gifted children."],
+["learning disability","לקות למידה","He has a learning disability."],
+["peer","עמית, בן גיל","Teens are influenced by their peers."],
+["certificate","תעודה","You'll receive a certificate at the end."]],
+his:[
+["ancient","עתיק","Jerusalem is an ancient city."],
+["era","עידן, תקופה","We live in the digital era."],
+["century","מאה (שנים)","The building is from the 19th century."],
+["decade","עשור","Prices doubled in the last decade."],
+["empire","אימפריה","The Roman Empire was huge."],
+["revolution","מהפכה","The industrial revolution changed the world."],
+["conflict","סכסוך","The conflict lasted many years."],
+["invasion","פלישה","The invasion began at dawn."],
+["victory","ניצחון","The team celebrated its victory."],
+["defeat","תבוסה, להביס","The army suffered a heavy defeat."],
+["troops","כוחות, חיילים","Troops were sent to the border."],
+["civilian","אזרח (לא חייל)","Many civilians were hurt."],
+["casualties","נפגעים","There were no casualties."],
+["survivor","ניצול","She is a Holocaust survivor."],
+["persecution","רדיפה","They fled from religious persecution."],
+["independence","עצמאות","Israel declared independence in 1948."],
+["ally","בעל ברית","The two countries are close allies."],
+["enemy","אויב","They were once enemies."],
+["negotiation","משא ומתן","Peace negotiations will begin soon."],
+["ceasefire","הפסקת אש","A ceasefire was declared."],
+["peace","שלום","Everyone wants peace."],
+["memorial","אנדרטה, יום זיכרון","A memorial was built for the soldiers."],
+["monument","אנדרטה","The monument stands in the city center."],
+["archaeologist","ארכיאולוג","Archaeologists found ancient coins."],
+["descendant","צאצא","He is a descendant of a famous rabbi."],
+["ancestor","אב קדמון","Our ancestors lived here."],
+["colony","מושבה","India was a British colony."],
+["slavery","עבדות","Slavery was abolished long ago."],
+["refugee camp","מחנה פליטים","Thousands live in the refugee camp."]],
+trv:[
+["commute","לנסוע לעבודה, נסיעה יומית","My commute takes an hour."],
+["traffic jam","פקק","We were stuck in a traffic jam."],
+["pedestrian","הולך רגל","The road is closed to pedestrians."],
+["vehicle","רכב","Electric vehicles are popular."],
+["fare","מחיר נסיעה","The bus fare went up."],
+["destination","יעד","Paris is a popular destination."],
+["journey","מסע, נסיעה","The journey took ten hours."],
+["passenger","נוסע","The bus carries 50 passengers."],
+["luggage","מטען, מזוודות","Don't leave your luggage alone."],
+["accommodation","לינה, מקום מגורים","We booked accommodation near the beach."],
+["abroad","בחו\"ל","She studied abroad for a year."],
+["tourism","תיירות","Tourism is important for the economy."],
+["landmark","ציון דרך, אתר מפורסם","The Eiffel Tower is a famous landmark."],
+["neighborhood","שכונה","We live in a quiet neighborhood."],
+["suburb","פרבר","They moved to the suburbs."],
+["crowded","צפוף","The train was very crowded."],
+["rent","שכר דירה; לשכור","Rent in Tel Aviv is high."],
+["resident","תושב","Residents complained about the noise."],
+["construction","בנייה","The road is under construction."],
+["public transport","תחבורה ציבורית","Use public transport to save money."],
+["highway","כביש מהיר","The highway connects the two cities."],
+["route","מסלול","We took a shorter route."],
+["delay","עיכוב; לעכב","The flight had a two-hour delay."],
+["cancel","לבטל","The trip was cancelled."],
+["explore","לחקור, לסייר","We explored the old city."],
+["souvenir","מזכרת","I bought a souvenir for my mom."],
+["currency exchange","המרת מטבע","Is there a currency exchange at the airport?"],
+["border","גבול","They crossed the border at night."],
+["passport","דרכון","Don't forget your passport."]],
+cf:[
+["affect","להשפיע (פועל)","Stress can affect your health."],
+["effect","השפעה, תוצאה (שם עצם)","The medicine had a strong effect."],
+["lose","לאבד; להפסיד","Don't lose your keys."],
+["loose","רפוי, משוחרר","My shirt is too loose."],
+["accept","לקבל","She accepted the invitation."],
+["except","חוץ מ-","Everyone came except Dan."],
+["advice","עצה (שם עצם)","Can I give you some advice?"],
+["advise","לייעץ (פועל)","I advise you to study more."],
+["quite","די, למדי","The film was quite good."],
+["quiet","שקט","Please be quiet."],
+["raise","להרים, להעלות (משהו)","Raise your hand to ask."],
+["rise","לעלות (מעצמו)","The sun rises in the east."],
+["economical","חסכוני","This car is very economical."],
+["historic","היסטורי, חשוב בהיסטוריה","It was a historic moment."],
+["historical","היסטורי, מן העבר","He writes historical novels."],
+["sensible","הגיוני, נבון","That's a sensible decision."],
+["borrow","לשאול (לקחת)","Can I borrow your pen?"],
+["lend","להשאיל (לתת)","Can you lend me your pen?"],
+["remind","להזכיר (למישהו)","Remind me to call her."],
+["remember","לזכור","I remember his name."],
+["rob","לשדוד (אדם/מקום)","They robbed a bank."],
+["steal","לגנוב (חפץ)","Someone stole my bike."],
+["beside","ליד","Sit beside me."],
+["lie","לשקר; לשכב","Don't lie to me."],
+["lay","להניח","Lay the book on the table."],
+["price","מחיר","The price is too high."],
+["prize","פרס","She won first prize."],
+["adopt","לאמץ","They adopted a child."],
+["council","מועצה","The city council met today."],
+["counsel","ייעוץ; לייעץ","He gave wise counsel."],
+["insure","לבטח","Insure your car against theft."]],
 v2:[
 ["debate","ויכוח, דיון","There is a debate about school uniforms."],
 ["define","להגדיר","It is hard to define happiness."],
@@ -985,7 +1231,7 @@ hl:[
 ["disorder","הפרעה","She suffers from a sleep disorder."],
 ["rehabilitation","שיקום","He spent months in rehabilitation."]]
 };
-const CHN={v1:"Band III – חלק א",v2:"Band III – חלק ב",c:"מילות קישור",pv:"צירופי פועל",id:"ביטויים וניבים",env:"סביבה ומדע",soc:"חברה וטכנולוגיה",hl:"בריאות ונפש",av:"פעלים מתקדמים",aj:"תארים מתקדמים",an:"שמות עצם אקדמיים",law:"חוק, פוליטיקה וחברה",eco:"כלכלה ועבודה",emo:"רגשות ואופי",cul:"תרבות, אמנות ותקשורת"};
+const CHN={v1:"Band III – חלק א",v2:"Band III – חלק ב",c:"מילות קישור",pv:"צירופי פועל",id:"ביטויים וניבים",env:"סביבה ומדע",soc:"חברה וטכנולוגיה",hl:"בריאות ונפש",av:"פעלים מתקדמים",aj:"תארים מתקדמים",an:"שמות עצם אקדמיים",law:"חוק, פוליטיקה וחברה",eco:"כלכלה ועבודה",emo:"רגשות ואופי",cul:"תרבות, אמנות ותקשורת",ex:"מילים מהוראות הבחינה",v3:"Band III – חלק ג",adv:"תארי פועל ומילים מתקדמות",edu:"חינוך ובית ספר",his:"היסטוריה, מלחמה ושלום",trv:"ערים, תחבורה ונסיעות",cf:"מילים מבלבלות"};
 const XTRA=Object.entries(MORE).flatMap(([k,l])=>l.map(([w,h,s])=>({w,h,s,k})));
 const ALL=[...V,...C,...XTRA];
 const TYPE={contrast:"ניגוד",result:"תוצאה",cause:"סיבה",addition:"הוספה",comparison:"השוואה",condition:"תנאי",example:"דוגמה",purpose:"מטרה",time:"זמן"};
@@ -1502,8 +1748,117 @@ ${JSON.stringify(data)}`;
  catch(e){cb.res=localGrade();if(e&&e.code==="not_granted")smp=null}
  if(tab==="cobe")cobe();
 }
-const R={cards,grammar,write:writing,cobe,speed,memory,quiz:r=>runQ("quiz",r),fill:r=>runQ("fill",r),spell,list};
-function show(t,re){tab=t;$("tools").hidden=["grammar","write","cobe"].includes(t);document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));R[t](re)}
+/* ---------- reading comprehension (Module G style) ---------- */
+const RSTEPS=[
+["קודם השאלות, אחר כך הטקסט","קרא את הכותרת ואת כל השאלות לפני הקריאה. כך תדע מה לחפש, ותסמן מילות מפתח בשאלות."],
+["קריאה ראשונה מהירה (Skimming)","קרא את כל הטקסט פעם אחת בלי להיעצר על מילים קשות. המטרה: להבין על מה הטקסט ומה הרעיון של כל פסקה."],
+["חפש את המקום בטקסט (Scanning)","לכל שאלה, מצא בטקסט את המילים מהשאלה או מילים נרדפות להן. השאלות בדרך כלל מסודרות לפי סדר הטקסט."],
+["קרא שוב את האזור – משפט לפני ומשפט אחרי","התשובה כמעט אף פעם לא נמצאת רק במילה אחת. קרא את כל המשפט ואת מה שסביבו."],
+["ענה רק מהטקסט","לא מהידע הכללי שלך ולא מהדעה שלך – אלא אם השאלה מבקשת זאת במפורש."],
+["בדוק שהתשובה עונה בדיוק על השאלה","Why → סיבה (because…). How → דרך. What → דבר. When → זמן. השלמת משפט → שהמשפט יהיה נכון דקדוקית."],
+];
+const QTYPES=[
+["Choose the correct answer","שאלה אמריקאית","פסול קודם את התשובות שבוודאות לא נכונות. היזהר מתשובה שמשתמשת במילים מהטקסט אבל אומרת משהו אחר. בחר את התשובה שהטקסט אומר – לא את מה שנשמע הגיוני."],
+["Complete the sentence","השלמת משפט","ההשלמה צריכה להתחבר דקדוקית למשפט (אם המשפט נגמר ב-because, צריך סיבה; ב-to, צריך פועל). העתק רק את החלק הרלוונטי, לא שורה שלמה."],
+["Copy the words / sentence","העתקה מהטקסט","העתק בדיוק, מילה במילה וכולל איות. העתק רק את מה שמתבקש – אם כתוב 'Copy the words', לא להעתיק משפט שלם."],
+["Which TWO statements are true?","שני היגדים נכונים","בדוק כל היגד מול הטקסט. היגד שנכון רק בחלקו – לא נכון. שים לב למילים כמו all, never, always, only – הן הופכות היגד ללא נכון בקלות."],
+["What does the word … refer to?","הפניה (Reference)","מילים כמו it, they, this, these, which, such מתייחסות למשהו שהופיע קודם, בדרך כלל במשפט הקודם. הצב את התשובה במקום המילה ובדוק שהמשפט הגיוני."],
+["Find a word that means…","מציאת מילה נרדפת","חפש בפסקה שצוינה. המילה בטקסט צריכה להיות באותו חלק דיבר (שם עצם / פועל / תואר) כמו ההגדרה."],
+["Explain / Why… (in your own words)","שאלה פתוחה","ענה במשפט מלא באנגלית. אם כתוב 'in your own words' – אל תעתיק משפט שלם; שנה מבנה ומילים. תן גם סיבה או פרט מהטקסט."],
+["What is the purpose of paragraph…?","מטרת פסקה","שאל: למה הכותב כתב את הפסקה? לתת דוגמה, להציג בעיה, להשוות, להציג פתרון, להביא ראיה, להציג דעה נגדית."],
+["What is the writer's attitude / main idea?","גישת הכותב / רעיון מרכזי","חפש מילים שמביעות דעה (unfortunately, surprisingly, should, I believe). הרעיון המרכזי מכסה את כל הטקסט – לא רק פסקה אחת או פרט אחד."],
+["Fill in the table / chart","מילוי טבלה","קרא את כותרות הטבלה ואת הדוגמה (אם יש). כתוב בקצרה – לרוב כמה מילים מספיקות, ולא צריך משפט מלא."],
+];
+const RTIPS=["סמן בטקסט איפה מצאת כל תשובה – זה עוזר לבדוק בסוף.","מילים קשות? נחש מהמשפט. לא כל מילה חיונית לתשובה.","אל תשאיר שאלה ריקה – תשובה חלקית יכולה לקבל ניקוד.","שים לב למילות קישור (however, therefore, although) – הן מראות ניגוד, סיבה ותוצאה.","בשאלה עם מספרי שורות/פסקאות – חפש רק שם.","בסוף: בדוק איות של מילים שהעתקת, ושענית על כל חלקי השאלה."];
+const PASS=[
+{t:"A Four-Day School Week?",p:[
+"In recent years, a growing number of schools around the world have experimented with a four-day school week. Instead of studying from Sunday to Thursday, or Monday to Friday, students attend school for four longer days and stay home on the fifth. Supporters say the change can improve both learning and well-being.",
+"The main argument in favor of the idea is that tired students do not learn well. According to a survey of teachers in schools that made the change, students arrived in class more rested and were absent less often. Teachers also reported that they had more time to plan lessons, which made the lessons more interesting.",
+"However, not everyone is convinced. Many parents work five days a week, so they have to find someone to look after younger children on the extra day off. For poor families, this can be expensive. In addition, some researchers found that students in four-day schools made slightly less progress in math than students in regular schools.",
+"Experts therefore believe that the success of a four-day week depends on how it is used. Schools that offer clubs, sports or extra lessons on the fifth day seem to get better results than schools that simply close their doors."],
+q:[
+{k:"mc",q:"What is the main purpose of the text?",o:["To prove that four-day weeks are better","To present advantages and disadvantages of a four-day school week","To describe a school in one country","To give parents advice about childcare"],a:1,why:"הטקסט מציג גם בעד (פסקה 2) וגם נגד (פסקה 3) ומסכם שזה תלוי באופן היישום."},
+{k:"word",q:"Find a word in paragraph 1 that means 'tried something new to see if it works'.",a:["experimented"],why:"experimented with = ניסו, ערכו ניסוי."},
+{k:"mc",q:"In paragraph 2, 'which' (line: 'which made the lessons more interesting') refers to…",o:["the survey","teachers having more time to plan lessons","the students being absent","the four-day week in general"],a:1,why:"which מתייחס לחלק הקודם במשפט: שלמורים היה יותר זמן לתכנן."},
+{k:"two",q:"Which TWO statements are true according to paragraphs 2–3?",o:["Students in four-day schools missed school less often.","All parents support the idea.","The extra day off can cost poor families money.","Students made more progress in math."],a:[0,2],why:"absent less often (פסקה 2) ו-this can be expensive for poor families (פסקה 3)."},
+{k:"open",q:"Complete the sentence: Some parents are against the idea because …",model:"they work five days a week and must find (and sometimes pay) someone to look after their younger children on the day off.",why:"התשובה בפסקה 3: Many parents work five days a week…"},
+{k:"open",q:"According to the experts, what makes a four-day week more successful? (Answer in your own words.)",model:"It works better when schools use the fifth day for activities such as clubs, sports or extra lessons, instead of just closing.",why:"פסקה 4. במילים שלך: לא להעתיק את המשפט כמו שהוא."}]},
+{t:"Why Do We Forget?",p:[
+"Most of us have walked into a room and suddenly forgotten why we went there. Scientists say this common experience is not a sign of a bad memory. In fact, forgetting is a normal and even useful part of how the brain works.",
+"Every day our brain receives far more information than it can store. If we remembered every face we saw on the bus or every advertisement we read, it would be very difficult to find the information that really matters. Forgetting, therefore, helps the brain to focus on what is important.",
+"Researchers have also discovered that we forget faster when we do not use information. In a famous experiment more than a hundred years ago, the German scientist Hermann Ebbinghaus showed that people lose most new information within a day unless they review it. He called this pattern 'the forgetting curve'.",
+"The good news is that the curve can be changed. Reviewing material several times, with breaks between sessions, helps it move into long-term memory. Sleep also plays a crucial role: during sleep, the brain strengthens the memories it considers important. So before a big exam, a good night's sleep may be worth more than another hour of studying."],
+q:[
+{k:"mc",q:"According to paragraph 1, forgetting why you entered a room…",o:["shows that your memory is weak","is normal","happens only to old people","is a sign of illness"],a:1,why:"is not a sign of a bad memory… forgetting is a normal… part."},
+{k:"mc",q:"What is the purpose of paragraph 2?",o:["To explain why forgetting can be useful","To describe an experiment","To give advice before exams","To criticize advertisements"],a:0,why:"הפסקה מסבירה שהשכחה עוזרת למוח להתמקד במה שחשוב."},
+{k:"word",q:"Copy the TWO words from paragraph 3 that are the name of the pattern Ebbinghaus discovered.",a:["forgetting curve","the forgetting curve"],why:"He called this pattern 'the forgetting curve'."},
+{k:"two",q:"Which TWO things help information move into long-term memory, according to paragraph 4?",o:["Studying for many hours without a break","Reviewing material several times with breaks","Reading more advertisements","Sleeping well"],a:[1,3],why:"Reviewing… with breaks + Sleep also plays a crucial role."},
+{k:"open",q:"Why may sleep be 'worth more than another hour of studying' before an exam?",model:"Because during sleep the brain strengthens the important memories, so the material you studied is remembered better.",why:"פסקה 4: during sleep, the brain strengthens the memories it considers important."}]},
+{t:"The Hidden Cost of Fast Fashion",p:[
+"Clothes have never been cheaper. Large chains now sell new collections every few weeks, and a T-shirt can cost less than a sandwich. This business model, known as 'fast fashion', has made trendy clothes available to almost everyone. Yet its true price is paid elsewhere.",
+"Producing clothes requires enormous amounts of water and energy. It takes about 2,700 liters of water to make a single cotton T-shirt – the amount one person drinks in more than two years. Moreover, cheap synthetic fabrics release tiny pieces of plastic into rivers and oceans every time they are washed.",
+"The human cost is also high. Many garments are made in factories where workers earn very low wages and work long hours, sometimes in unsafe buildings. In 2013, a factory building in Bangladesh collapsed, killing more than 1,100 workers, an event that shocked the world.",
+"Some consumers are beginning to respond. Second-hand shops and clothing-swap events are becoming popular among young people, and several brands now promise to use recycled materials. Still, critics argue that real change will come only when people buy fewer clothes, not just 'greener' ones."],
+q:[
+{k:"mc",q:"What is the writer's attitude toward fast fashion?",o:["Enthusiastic","Critical","Neutral – the writer gives no opinion","Confused"],a:1,why:"Yet its true price is paid elsewhere + הפירוט של הנזקים מראה גישה ביקורתית."},
+{k:"word",q:"Find a word in paragraph 2 that means 'very large'.",a:["enormous"],why:"enormous amounts = כמויות עצומות."},
+{k:"mc",q:"The example of the T-shirt in paragraph 2 is given in order to…",o:["show how much water clothing production uses","compare prices of food and clothes","explain how cotton grows","recommend drinking more water"],a:0,why:"הדוגמה ממחישה את כמות המים העצומה."},
+{k:"mc",q:"In paragraph 3, 'an event that shocked the world' refers to…",o:["low wages","long working hours","the collapse of a factory building in Bangladesh","fast fashion in general"],a:2,why:"an event מתייחס לאירוע שתואר בדיוק לפני: קריסת המבנה."},
+{k:"open",q:"According to the critics, what is needed for real change? (Answer in your own words.)",model:"People need to buy fewer clothes in total – buying 'green' clothes is not enough.",why:"פסקה 4: real change will come only when people buy fewer clothes."}]}
+];
+let rd={sec:"how",pi:0,ans:{},done:false,self:{}};
+function readG(){
+ const S={how:"איך ניגשים לטקסט",types:"סוגי שאלות ואיך עונים",tips:"טיפים לבחינה",prac:"תרגול טקסטים"};
+ let body="";
+ if(rd.sec==="how")body=`<div class="tip">בשאלון הבנת הנקרא (כמו במודול G) הניקוד הוא על הבנה ועל דיוק. שיטה קבועה לכל טקסט חוסכת זמן ומונעת טעויות.</div><div class="rules">${RSTEPS.map(([a,b],i)=>`<div class="rule" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><b style="width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:18px">${i+1}</b><div><h3 style="color:inherit">${a}</h3><span class="muted">${b}</span></div></div>`).join("")}</div>`;
+ if(rd.sec==="types")body=`<div class="tgrid">${QTYPES.map(([e,h,t])=>`<article class="tc"><div class="nm"><h3 class="en">${e}</h3><span>${h}</span></div><div>${t}</div></article>`).join("")}</div>`;
+ if(rd.sec==="tips")body=`<ul class="exs" style="font-size:17px">${RTIPS.map(t=>`<li style="margin-top:12px">${t}</li>`).join("")}</ul><p class="note">המבנה והניקוד המדויקים של השאלון משתנים משנה לשנה – כדאי לתרגל גם על בחינות קודמות מאתר משרד החינוך ולבדוק עם המורה.</p>`;
+ if(rd.sec==="prac")body=practiceHTML();
+ view.innerHTML=`<h2>הבנת הנקרא – מודול G</h2><p class="muted" style="margin:0">איך לקרוא טקסט, איך לענות על כל סוג שאלה, ותרגול עם תשובות.</p><div class="chips" id="rch">${Object.entries(S).map(([k,v])=>`<button data-s="${k}" aria-pressed="${rd.sec===k}">${v}</button>`).join("")}</div><div id="rb">${body}</div>`;
+ $("rch").onclick=e=>{const b=e.target.closest("button");if(b){rd.sec=b.dataset.s;readG()}};
+ if(rd.sec==="prac")bindPractice();
+}
+function practiceHTML(){
+ const P=PASS[rd.pi];
+ return `<div class="chips" id="pch" style="margin-top:0">${PASS.map((x,i)=>`<button data-p="${i}" aria-pressed="${rd.pi===i}" class="en">${esc(x.t)}</button>`).join("")}</div>
+ <article class="tc" style="background:var(--card2)"><h3 class="en" style="font-size:24px;text-align:center">${esc(P.t)}</h3>${P.p.map((t,i)=>`<p class="en" style="text-align:left;margin:4px 0;line-height:1.7"><b style="color:var(--coral)">${i+1}</b>&nbsp; ${esc(t)}</p>`).join("")}</article>
+ <h3 style="margin:22px 0 10px">שאלות</h3><div class="rules">${P.q.map((q,i)=>qHTML(q,i)).join("")}</div>
+ <div class="row" style="margin-top:18px">${rd.done?`<button class="pri" id="rnew">${rd.pi<PASS.length-1?"לטקסט הבא ←":"התחל מחדש"}</button>`:`<button class="blue" id="rchk">בדוק תשובות</button>`}</div><div id="rres" class="fb" style="font-size:18px">${rd.done?scoreLine():""}</div>`;
+}
+function qHTML(q,i){
+ const id="q"+i,v=rd.ans[id],d=rd.done;
+ let inner="";
+ if(q.k==="mc")inner=q.o.map((o,j)=>`<label class="chk en" style="margin-top:6px;${d?(j===q.a?"color:var(--ok);font-weight:600":v===j?"color:var(--coral)":""):""}"><input type="radio" name="${id}" value="${j}" ${v===j?"checked":""} ${d?"disabled":""}> ${esc(o)}</label>`).join("");
+ if(q.k==="two")inner=q.o.map((o,j)=>`<label class="chk en" style="margin-top:6px;${d?(q.a.includes(j)?"color:var(--ok);font-weight:600":(v||[]).includes(j)?"color:var(--coral)":""):""}"><input type="checkbox" name="${id}" value="${j}" ${(v||[]).includes(j)?"checked":""} ${d?"disabled":""}> ${esc(o)}</label>`).join("");
+ if(q.k==="word"||q.k==="open")inner=`<textarea id="${id}" dir="ltr" rows="${q.k==="open"?3:1}" ${d?"disabled":""} style="width:100%;font:16px/1.5 Rubik,Arial,sans-serif;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);margin-top:6px">${esc(v||"")}</textarea>`;
+ let fb="";
+ if(d){const ok=qOk(q,i);
+  fb=`<div style="margin-top:8px">${q.k==="open"?`<p class="en" style="margin:4px 0"><b>Model answer:</b> ${esc(q.model)}</p><div class="row" style="justify-content:flex-start;gap:6px"><span class="muted">איך ענית?</span>${[["2","כמו התשובה"],["1","חלקית"],["0","לא"]].map(([s,l])=>`<button class="sec" data-self="${i}" data-v="${s}" style="min-height:36px;padding:4px 12px;${rd.self[i]===+s?"border-color:var(--blue);font-weight:600":""}">${l}</button>`).join("")}</div>`:`<b style="color:${ok?"var(--ok)":"var(--coral)"}">${ok?"נכון ✓":"לא נכון"}</b>${q.k==="word"&&!ok?` <span class="en">– ${esc(q.a[0])}</span>`:""}`}<p class="muted" style="margin:4px 0 0">${esc(q.why)}</p></div>`}
+ return `<div class="rule" style="grid-template-columns:minmax(0,1fr)"><b class="en">${i+1}. ${esc(q.q)}</b>${inner}${fb}</div>`;
+}
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim();
+function qOk(q,i){const v=rd.ans["q"+i];
+ if(q.k==="mc")return v===q.a;
+ if(q.k==="two")return Array.isArray(v)&&v.length===2&&q.a.every(x=>v.includes(x));
+ if(q.k==="word")return q.a.some(a=>norm(a)===norm(v));
+ return(rd.self[i]||0)>=1}
+function scoreLine(){const P=PASS[rd.pi];let s=0,t=0;P.q.forEach((q,i)=>{t+=q.k==="open"?2:1;s+=q.k==="open"?(rd.self[i]||0):qOk(q,i)?1:0});
+ const k="read"+rd.pi;if(!store.best[k]||s>store.best[k]){store.best[k]=s;save()}
+ return `ציון: <b>${s} / ${t}</b>${P.q.some(q=>q.k==="open")?" <span class='muted'>(בשאלות הפתוחות – סמן בעצמך כמה התשובה שלך דומה לתשובה לדוגמה)</span>":""}`}
+function bindPractice(){
+ $("pch").onclick=e=>{const b=e.target.closest("button");if(b){rd.pi=+b.dataset.p;rd.ans={};rd.self={};rd.done=false;readG()}};
+ const box=$("rb");
+ box.addEventListener("change",e=>{const t=e.target;if(!t.name||rd.done)return;
+  if(t.type==="radio")rd.ans[t.name]=+t.value;
+  if(t.type==="checkbox"){const a=new Set(rd.ans[t.name]||[]);t.checked?a.add(+t.value):a.delete(+t.value);rd.ans[t.name]=[...a]}});
+ box.addEventListener("input",e=>{const t=e.target;if(t.tagName==="TEXTAREA"&&!rd.done)rd.ans[t.id]=t.value});
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-self]");if(b){rd.self[+b.dataset.self]=+b.dataset.v;readG()}});
+ if($("rchk"))$("rchk").onclick=()=>{rd.done=true;readG()};
+ if($("rnew"))$("rnew").onclick=()=>{rd.pi=(rd.pi+1)%PASS.length;rd.ans={};rd.self={};rd.done=false;readG();view.scrollIntoView()};
+}
+
+const R={cards,read:readG,grammar,write:writing,cobe,speed,memory,quiz:r=>runQ("quiz",r),fill:r=>runQ("fill",r),spell,list};
+function show(t,re){tab=t;$("tools").hidden=["grammar","write","cobe","read"].includes(t);document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));R[t](re)}
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)};
 const reset=()=>{fc={deck:[],i:0};mm=null;qz={};sp=null;show(tab,true)};
 $("set").onchange=reset;$("only").onchange=reset;
