@@ -114,12 +114,17 @@ h3{font-size:20px;margin:0}
 #mic.rec{background:var(--ink);color:var(--card);box-shadow:none}
 #auth{position:fixed;inset:0;z-index:50;background:var(--blue);overflow:auto;display:grid;place-items:center;padding:24px 16px}
 #auth[hidden]{display:none}
+#promo{position:fixed;inset:0;z-index:40;background:rgba(10,16,48,.55);display:grid;place-items:center;padding:20px;animation:pf .25s}
+#promo[hidden]{display:none}
+#promo .acard{background:var(--card);color:var(--ink);padding:24px 20px;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.3);max-width:400px;width:100%;text-align:center;border:3px solid var(--sun)}
+@keyframes pf{from{opacity:0}}
 .acard{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(20px,5vw,36px);box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}
 body.locked{overflow:hidden}
 .form2{display:grid;gap:6px;text-align:start;max-width:360px;margin:16px auto 0}
 .form2 input,.form2 select,#ren input{font:inherit;font-size:16px;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--ink);padding:6px 12px}
 #who{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;font-size:15px}
 #who:empty{display:none}
+.prem .adslot{display:none!important}
 #who b{font-size:inherit;color:#fff}
 #who button{min-height:36px;padding:4px 12px;background:rgba(255,255,255,.2);color:#fff}
 .muted2{opacity:.8;font-size:14px}
@@ -171,6 +176,7 @@ body.locked{overflow:hidden}
 </style>
 </head>
 <body>
+<div id="promo" hidden role="dialog" aria-modal="true" aria-labelledby="prT"><div class="acard"><div style="font-size:44px">⭐</div><h2 id="prT" style="margin:4px 0 8px">כל הכבוד על התרגול!</h2><p style="margin:0 0 6px">רוצה לתרגל COBE כמה שבא לך ובלי פרסומות?</p><p class="muted" style="margin:0 0 16px">פרימיום – תרגול COBE ללא הגבלה, בלי פרסומות.</p><div class="row" style="justify-content:center"><button class="pri" id="prGo">לפרטים על פרימיום</button><button class="sec" id="prNo">לא עכשיו</button></div></div></div>
 <div id="auth" hidden><div style="width:100%;max-width:500px"><h1 style="color:#fff;text-align:center;margin-bottom:18px">אנגלית לבגרות 5 יח"ל</h1><div class="acard" id="authBody"></div></div></div>
 <header>
  <div class="top">
@@ -1256,7 +1262,7 @@ let fc={deck:[],i:0};
 function cards(re){
  if(re||!fc.deck.length)fc={deck:shuf(pool()),i:0};
  const x=fc.deck[fc.i];
- if(!x){view.innerHTML=`<div class="end"><div class="big">כל הכבוד!</div><p>עברת על כל הכרטיסיות בחבילה.</p><button class="pri" id="again">חבילה חדשה</button></div>`;$("again").onclick=()=>cards(true);return}
+ if(!x){roundEnd(fc);view.innerHTML=`<div class="end"><div class="big">כל הכבוד!</div><p>עברת על כל הכרטיסיות בחבילה.</p><button class="pri" id="again">חבילה חדשה</button></div>`;$("again").onclick=()=>cards(true);return}
  view.innerHTML=`<div class="meta"><span>כרטיס ${fc.i+1} מתוך ${fc.deck.length}</span><span>לחץ על הכרטיס כדי להפוך</span></div>
  <div class="fc" id="fc" tabindex="0" role="button" aria-label="הפוך כרטיס"><div class="in">
   <div class="face front"><span class="tag">${CHN[x.k]}</span><div class="w en">${esc(x.w)}</div></div>
@@ -1286,7 +1292,7 @@ function memory(re){
   if(mm.open.length===2){
    mm.moves++;$("mv").textContent=mm.moves;
    const[a,d]=mm.open.map(j=>mm.cards[j]);
-   if(a.id===d.id){mm.done.push(a.id);mm.open=[];setTimeout(()=>{if(mm.done.length===mm.cards.length/2){if(!store.best.memory||mm.moves<store.best.memory){store.best.memory=mm.moves;save()}view.innerHTML=`<div class="end"><div class="big">${mm.moves}</div><p>מהלכים. מצאת את כל הזוגות!</p><button class="pri" id="nm2">עוד סיבוב</button></div>`;$("nm2").onclick=()=>memory(true)}else memory()},350)}
+   if(a.id===d.id){mm.done.push(a.id);mm.open=[];setTimeout(()=>{if(mm.done.length===mm.cards.length/2){roundEnd(mm);if(!store.best.memory||mm.moves<store.best.memory){store.best.memory=mm.moves;save()}view.innerHTML=`<div class="end"><div class="big">${mm.moves}</div><p>מהלכים. מצאת את כל הזוגות!</p><button class="pri" id="nm2">עוד סיבוב</button></div>`;$("nm2").onclick=()=>memory(true)}else memory()},350)}
    else{mm.lock=true;mm.open.forEach(j=>view.querySelector(`[data-i="${j}"]`).classList.add("bad"));setTimeout(()=>{mm.open=[];mm.lock=false;memory()},900)}
   }
  };
@@ -1298,7 +1304,7 @@ function runQ(kind,re){
  let s=qz[kind];
  if(re||!s){const p=shuf(pool()).slice(0,+$("cnt").value);s=qz[kind]={qs:p,i:0,score:0,miss:[]}}
  const x=s.qs[s.i];
- if(!x){const k=kind+"_"+$("set").value;if(!store.best[k]||s.score>store.best[k]){store.best[k]=s.score;save()}
+ if(!x){roundEnd(s);const k=kind+"_"+$("set").value;if(!store.best[k]||s.score>store.best[k]){store.best[k]=s.score;save()}
   view.innerHTML=`<div class="end"><div class="big">${s.score}/${s.qs.length}</div><p>${s.score>=8?"מצוין! אתה מוכן לבגרות.":s.score>=5?"יפה, עוד קצת תרגול.":"כדאי לחזור על הכרטיסיות."}</p>${s.miss.length?`<p class="muted">לחזור על:</p><div class="list">${s.miss.map(m=>`<div><span class="en">${esc(m.w)}</span><span>${esc(m.h)}</span></div>`).join("")}</div>`:""}<div class="row" style="margin-top:18px"><button class="pri" id="rq">סיבוב חדש</button></div></div>`;
   $("rq").onclick=()=>runQ(kind,true);return}
  const all=pool().length>=4?pool():ALL;
@@ -1322,7 +1328,7 @@ let sp=null;
 function spell(re){
  if(re||!sp){let p=pool().filter(x=>!x.w.includes(" "));if(p.length<3)p=V;sp={qs:shuf(p).slice(0,8),i:0,score:0}}
  const x=sp.qs[sp.i];
- if(!x){view.innerHTML=`<div class="end"><div class="big">${sp.score}/${sp.qs.length}</div><p>מילים אויתו נכון בלי רמזים.</p><button class="pri" id="rs">עוד סיבוב</button></div>`;$("rs").onclick=()=>spell(true);return}
+ if(!x){roundEnd(sp);view.innerHTML=`<div class="end"><div class="big">${sp.score}/${sp.qs.length}</div><p>מילים אויתו נכון בלי רמזים.</p><button class="pri" id="rs">עוד סיבוב</button></div>`;$("rs").onclick=()=>spell(true);return}
  if(!sp.tiles){sp.tiles=shuf(x.w.toUpperCase().split("").map((c,i)=>({c,i})));sp.typed=[];sp.hint=false}
  const ans=sp.typed.map(j=>sp.tiles[j].c).join("");
  view.innerHTML=`<div class="meta"><span>מילה ${sp.i+1} מתוך ${sp.qs.length}</span><span>נקודות: ${sp.score}</span></div>
@@ -1516,7 +1522,7 @@ function gPractice(){
  if(!gm.q)gm.q={qs:shuf(GQ).slice(0,15),i:0,score:0,res:[]};
  const s=gm.q,x=s.qs[s.i];
  const steps=`<div class="steps">${s.qs.map((_,i)=>`<i class="${i<s.i?(s.res[i]?"d":"c"):""}"></i>`).join("")}</div>`;
- if(!x){if(!store.best.grammar||s.score>store.best.grammar){store.best.grammar=s.score;save()}
+ if(!x){roundEnd(s);if(!store.best.grammar||s.score>store.best.grammar){store.best.grammar=s.score;save()}
   box.innerHTML=`<div class="end">${steps}<div class="big">${s.score}/${s.qs.length}</div><p>${s.score>=8?"מצוין! שולט בזמנים.":"כדאי לחזור על ההסברים ולנסות שוב."}${store.best.grammar?` שיא: ${store.best.grammar}`:""}</p><button class="pri" id="gr">סיבוב חדש</button></div>`;
   $("gr").onclick=()=>{gm.q=null;gPractice()};return}
  const opts=shuf([x[1],...x[2]]);
@@ -1554,7 +1560,7 @@ const TPQ=[
 // 3 Past Progressive
 ["I ___ a shower when the phone rang.","take","was taking",["took","have taken","am taking"],3,"פעולה ארוכה שנקטעה (when + Past Simple) ← was/were + V-ing."],
 ["At 8 o'clock last night, we ___ dinner.","have","were having",["had","have had","are having"],3,"נקודת זמן בעבר באמצע פעולה ← Past Progressive."],
-["While she ___ , she saw an old friend.","shop","was shopping",["shopped","has shopped","shops"],3,"while + פעולה ממושכת ← Past Progressive."],
+["While she ___, she saw an old friend.","shop","was shopping",["shopped","has shopped","shops"],3,"while + פעולה ממושכת ← Past Progressive."],
 ["The sun ___ and the birds were singing.","shine","was shining",["shone","has shone","shines"],3,"תיאור רקע בסיפור ← Past Progressive."],
 ["What ___ you ___ when the lights went out?","do","were … doing",["did … do","have … done","are … doing"],3,"מה היה בתהליך כשקרה משהו ← Past Progressive."],
 ["They ___ football when it started to rain.","play","were playing",["played","have played","play"],3,"פעולה ממושכת שנקטעה ← Past Progressive."],
@@ -1621,6 +1627,7 @@ const TPM={choose:"בחר צורה",type:"כתוב את הפועל",ident:"זה�
 const TPF={all:"כל הזמנים",present:"הווה",past:"עבר",future:"עתיד",ps:"Simple מול Progressive",pf:"Past Simple מול Present Perfect"};
 function tpPool(){const f=tp.f;return TPQ.filter(q=>f==="all"||(f==="ps"?[0,1,2,3].includes(q[4]):f==="pf"?[2,4].includes(q[4]):T[q[4]].f===f))}
 const tpNorm=s=>(" "+s.toLowerCase().replace(/[’']/g,"'").replace(/…|\.\.\./g," ").replace(/[?!.,"]/g," ")+" ").replace(/\bwon't\b/g,"will not").replace(/\bcan't\b/g,"can not").replace(/\b(\w+)n't\b/g,"$1 not").replace(/\bi'm\b/g,"i am").replace(/\b(\w+)'re\b/g,"$1 are").replace(/\b(\w+)'ve\b/g,"$1 have").replace(/\b(\w+)'ll\b/g,"$1 will").replace(/\b(he|she|it)'s\b/g,"$1 is").replace(/\b(\w+)'d\b/g,"$1 had").replace(/traveling/g,"travelling").replace(/\s+/g," ").trim();
+function tpFill(x){const parts=x[2].split(" … ");if(parts.length===2){const t=x[0].split("___");return t[0]+parts[0]+t[1]+parts[1]+(t[2]||"")}return x[0].replace("___",x[2])}
 function tPractice(){
  const box=$("gb");
  const head=`<div class="chips" id="tpm" style="margin-top:0">${Object.entries(TPM).map(([k,v])=>`<button data-m="${k}" aria-pressed="${tp.mode===k}">${v}</button>`).join("")}</div>`+(tp.mode==="irr"?"":`<div class="row" style="justify-content:center;margin:6px 0 10px"><label class="muted" for="tpf">נושא:</label> <select id="tpf" style="font:inherit;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)">${Object.entries(TPF).map(([k,v])=>`<option value="${k}" ${tp.f===k?"selected":""}>${v}</option>`).join("")}</select></div>`);
@@ -1629,10 +1636,10 @@ function tPractice(){
  if(!tp.q){const p=tpPool();tp.q={qs:shuf(p).slice(0,Math.min(12,p.length)),i:0,score:0,res:[]}}
  const s=tp.q,x=s.qs[s.i],key="tp_"+tp.mode;
  const steps=`<div class="steps">${s.qs.map((_,i)=>`<i class="${i<s.i?(s.res[i]?"d":"c"):""}"></i>`).join("")}</div>`;
- if(!x){if(!store.best[key]||s.score>store.best[key]){store.best[key]=s.score;save()}
-  box.innerHTML=head+`<div class="end">${steps}<div class="big">${s.score}/${s.qs.length}</div><p>${s.score>=s.qs.length*.8?"מצוין! הזמנים אצלך ביד.":"כדאי לחזור על ההסבר של הזמנים שטעית בהם ולנסות שוב."} שיא: ${store.best[key]}</p><div class="rules" style="text-align:right">${s.qs.map((q,i)=>s.res[i]?"":`<div class="rule"><div><b>${T[q[4]].n}</b></div><div class="en">${esc(q[0].replace("___",q[2].replace("…","___")))}</div></div>`).join("")}</div><button class="pri" id="tpr" style="margin-top:14px">סיבוב חדש</button></div>`;
+ if(!x){roundEnd(s);if(!store.best[key]||s.score>store.best[key]){store.best[key]=s.score;save()}
+  box.innerHTML=head+`<div class="end">${steps}<div class="big">${s.score}/${s.qs.length}</div><p>${s.score>=s.qs.length*.8?"מצוין! הזמנים אצלך ביד.":"כדאי לחזור על ההסבר של הזמנים שטעית בהם ולנסות שוב."} שיא: ${store.best[key]}</p><div class="rules" style="text-align:right">${s.qs.map((q,i)=>s.res[i]?"":`<div class="rule"><div><b>${T[q[4]].n}</b></div><div class="en">${esc(tpFill(q))}</div></div>`).join("")}</div><button class="pri" id="tpr" style="margin-top:14px">סיבוב חדש</button></div>`;
   bindHead();$("tpr").onclick=()=>{tp.q=null;tPractice()};return}
- const sentFilled=(()=>{const parts=x[2].split(" … ");if(parts.length===2){const t=x[0].split("___");return t[0]+parts[0]+t[1]+parts[1]+(t[2]||"")}return x[0].replace("___",x[2])})();
+ const sentFilled=tpFill(x);
  let q="",ctl="";
  if(tp.mode==="choose"){q=`<div class="sent en">${esc(x[0]).replaceAll("___",'<span class="blank">&nbsp;?&nbsp;</span>')} <span class="muted">(${esc(x[1])})</span></div><p class="muted" style="text-align:center">בחר את הצורה הנכונה</p>`;
   ctl=`<div class="opts" id="tpo">${shuf([x[2],...x[3]]).map(o=>`<button class="en">${esc(o)}</button>`).join("")}</div>`}
@@ -1657,7 +1664,7 @@ function irrDrill(box,head,bindHead){
  if(!tp.q)tp.q={qs:shuf(IRR).slice(0,10),i:0,score:0,res:[]};
  const s=tp.q,x=s.qs[s.i];
  const steps=`<div class="steps">${s.qs.map((_,i)=>`<i class="${i<s.i?(s.res[i]?"d":"c"):""}"></i>`).join("")}</div>`;
- if(!x){if(!store.best.tp_irr||s.score>store.best.tp_irr){store.best.tp_irr=s.score;save()}
+ if(!x){roundEnd(s);if(!store.best.tp_irr||s.score>store.best.tp_irr){store.best.tp_irr=s.score;save()}
   box.innerHTML=head+sub+`<div class="end">${steps}<div class="big">${s.score}/${s.qs.length}</div><p>פעלים שכתבת נכון (V2 וגם V3). שיא: ${store.best.tp_irr}</p><button class="pri" id="tpr">סיבוב חדש</button></div>`;bindSub();$("tpr").onclick=()=>{tp.q=null;tPractice()};return}
  const inp=(id,ph)=>`<input id="${id}" placeholder="${ph}" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:20px Rubik,Arial,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(200px,38vw)">`;
  box.innerHTML=head+sub+`<div class="meta"><span>פועל ${s.i+1} מתוך ${s.qs.length}</span><span>נקודות: ${s.score}</span></div>${steps}<div class="q"><span class="en">${esc(x[0])}</span> <small class="muted">(${esc(x[3])})</small></div><form id="irf" class="row" dir="ltr" style="justify-content:center;margin-top:14px">${inp("i2","V2 – past")}${inp("i3","V3 – participle")}<button class="blue">Check</button></form><div class="fb" id="tpfb"></div>`;
@@ -1742,7 +1749,7 @@ function speed(){
  sr={state:"idle"};
  if(sr.state==="idle"){const b=store.best.speed;view.innerHTML=`<div class="end"><h2>סבב מהירות</h2><p class="muted">60 שניות. כמה מילים תתרגם נכון? כל תשובה נכונה = נקודה.</p>${b?`<p>השיא שלך: <b>${b}</b></p>`:""}<button class="pri" id="go" style="font-size:20px;padding:12px 32px">התחל!</button></div>`;$("go").onclick=()=>{sr={state:"run",score:0,wrong:0,end:Date.now()+60000};srQ();sr.tm=setInterval(srTick,250)};return}
 }
-function srTick(){if(tab!=="speed"||!sr||sr.state!=="run"){clearInterval(sr&&sr.tm);return}const left=Math.max(0,sr.end-Date.now());const e=$("srt");if(e){e.textContent=Math.ceil(left/1000);$("srb").style.width=left/600+"%"}if(!left){clearInterval(sr.tm);sr.state="over";const nb=!store.best.speed||sr.score>store.best.speed;if(nb){store.best.speed=sr.score;save()}view.innerHTML=`<div class="end"><div class="big">${sr.score}</div><p>תשובות נכונות ב-60 שניות${nb?" · שיא חדש!":""} (${sr.wrong} טעויות)</p><button class="pri" id="again">עוד פעם</button></div>`;$("again").onclick=()=>{sr={state:"idle"};speed()}}}
+function srTick(){if(tab!=="speed"||!sr||sr.state!=="run"){clearInterval(sr&&sr.tm);return}const left=Math.max(0,sr.end-Date.now());const e=$("srt");if(e){e.textContent=Math.ceil(left/1000);$("srb").style.width=left/600+"%"}if(!left){clearInterval(sr.tm);sr.state="over";roundEnd(sr);const nb=!store.best.speed||sr.score>store.best.speed;if(nb){store.best.speed=sr.score;save()}view.innerHTML=`<div class="end"><div class="big">${sr.score}</div><p>תשובות נכונות ב-60 שניות${nb?" · שיא חדש!":""} (${sr.wrong} טעויות)</p><button class="pri" id="again">עוד פעם</button></div>`;$("again").onclick=()=>{sr={state:"idle"};speed()}}}
 function srQ(){
  const p=pool(),x=p[Math.random()*p.length|0],opts=shuf([x,...distract(x,3,p.length>=4?p:ALL)]);
  view.innerHTML=`<div class="meta"><span>נקודות: <b>${sr.score}</b></span><span><b id="srt">60</b> שניות</span></div><div class="steps"><i class="d" id="srb" style="flex:none;width:100%"></i></div><div class="q en" style="margin-top:20px">${esc(x.w)}</div><div class="opts" id="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o.h)}</button>`).join("")}</div>`;
@@ -1854,12 +1861,13 @@ function cobe(){
   view.innerHTML=`<h2>תרגול COBE – בחינה בעל פה</h2><p class="muted" style="margin:0">ה-COBE היא בחינת הבגרות בעל פה באנגלית, שנעשית מול מחשב. כאן מתרגלים את סוגי השאלות, עונים בקול (או בהקלדה), ובסוף מקבלים ציון ומשוב.</p>
   <div class="tgrid" style="margin-top:20px">${Object.entries(TL).map(([k,v],i)=>`<article class="tc"><span class="fam" style="background:${["#2448de","#e0412d","#0b8a8a"][i]}">חלק ${i+1}</span><h3>${v}</h3><span class="muted">${["שאלות עליך: תחביבים, משפחה, תוכניות. דבר בטבעיות, תן פרטים ודוגמאות.","שאלה שדורשת עמדה: הבע דעה ברורה, תן 2 סיבות ודוגמה, וסכם.","מתארים מה ראו בסרטון ומגיבים. כאן במקום סרטון מוצג תיאור קצר שלו."][i]}</span></article>`).join("")}</div>
   <div class="tip" style="margin-top:20px"><b>טיפים:</b> קח כמה שניות לחשוב, ענה לפחות 45–60 שניות לכל שאלה, השתמש במילות קישור (first of all, moreover, however, to sum up), ואל תפחד לתקן את עצמך. ${dict?"<br><b>הקלטה:</b> בפעם הראשונה הדפדפן יבקש אישור להשתמש במיקרופון – לחץ \"אפשר\". אחרי כל תשובה תוכל לשמוע את עצמך.":"<br><b>הקלטת קול</b> לא נתמכת בדפדפן הזה. נסה ב-Chrome, או ענה בהקלדה."}</div>
+  ${quotaLine()}
   <div class="row"><button class="pri" id="full" style="font-size:19px">סימולציה מלאה (5 שאלות)</button><button class="sec" id="one">שאלה אחת אקראית</button></div>
   <h3 style="margin:22px 0 8px">תרגול לפי חלק</h3><div class="row" id="bypart">${Object.entries(TL).map(([k,v])=>`<button class="sec" data-k="${k}">${v} (${CQ[k].length})</button>`).join("")}</div>
   <h3 style="margin:22px 0 8px">חומר עזר</h3><div class="chips" id="cbx" style="margin-top:0"><button data-x="phr" aria-pressed="${cbx==="phr"}">ביטויים שימושיים</button><button data-x="mod" aria-pressed="${cbx==="mod"}">תשובות לדוגמה</button><button data-x="mis" aria-pressed="${cbx==="mis"}">טעויות נפוצות</button></div><div id="cbxb">${cbxHTML()}</div>
   <p class="note">המבנה כאן מבוסס על הפורמט הכללי של ה-COBE; לפני הבחינה כדאי לבדוק את ההנחיות הרשמיות העדכניות.</p>`;
-  $("full").onclick=()=>{newExam("full");cobe()};$("one").onclick=()=>{newExam("one");cobe()};
-  $("bypart").onclick=e=>{const b=e.target.closest("button");if(b){newExam(b.dataset.k);cobe()}};
+  $("full").onclick=()=>startCobe("full");$("one").onclick=()=>startCobe("one");$("goPrem")&&($("goPrem").onclick=premium);
+  $("bypart").onclick=e=>{const b=e.target.closest("button");if(b)startCobe(b.dataset.k)};
   $("cbx").onclick=e=>{const b=e.target.closest("button");if(b){cbx=cbx===b.dataset.x?"":b.dataset.x;cobe()}};
   document.querySelectorAll("#cbxb [data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));return}
  if(cb.stage==="q"){
@@ -1898,7 +1906,7 @@ function cobe(){
   return}
  if(cb.stage==="result"){
   if(!cb.res){view.innerHTML=`<div class="end"><h2>בודק את התשובות שלך…</h2><p class="muted" id="st">${smp?"Claude קורא את התשובות ונותן ציון":"מחשב ציון משוער"}</p></div>`;grade();return}
-  const r=cb.res;
+  const r=cb.res;roundEnd(cb);
   const bar=(n,s)=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between"><span>${esc(n)}</span><b>${Math.round(s)}</b></div><div class="steps" style="margin:4px 0 0"><i class="d" style="flex:none;width:${Math.max(0,Math.min(100,s))}%"></i><i></i></div></div>`;
   view.innerHTML=`<div class="end"><p class="muted" style="margin:0">הציון שלך${r.local?" (משוער)":""}</p><div class="big" style="font-size:80px">${Math.round(r.overall)}</div><p>${esc(r.summary||"")}</p></div>
   <div class="tgrid" style="margin-top:12px"><article class="tc"><h3>לפי קריטריונים</h3>${(r.criteria||[]).map(c=>bar(c.name,c.score)+`<small class="muted">${esc(c.comment||"")}</small>`).join("")}</article>
@@ -1906,7 +1914,7 @@ function cobe(){
   <h3 style="margin:24px 0 10px">משוב לכל תשובה</h3><div class="rules">${cb.qs.map((x,i)=>{const f=(r.answers||[])[i]||{};return`<div class="rule" style="grid-template-columns:minmax(0,1fr)"><div class="nm" style="display:flex;justify-content:space-between;gap:10px"><b class="en">${esc(x.q)}</b><b style="color:var(--coral)">${f.score!=null?Math.round(f.score):""}</b></div>${AUD[i]?`<audio controls src="${AUD[i]}" style="width:100%;margin-top:6px"></audio>`:""}<p class="en muted" style="margin:4px 0">${esc(cb.ans[i].text||"(אין תשובה)")}</p><p style="margin:4px 0">${esc(f.feedback||"")}</p>${f.better?`<p class="en" style="margin:4px 0"><b>Better:</b> ${esc(f.better)}</p>`:""}</div>`}).join("")}</div>
   <div class="row" style="margin-top:20px"><button class="pri" id="again">סימולציה חדשה</button><button class="sec" id="home">חזרה</button></div>
   ${r.local?`<p class="note">הציון מחושב אוטומטית לפי אורך התשובה, זמן הדיבור ומילות הקישור. הגייה לא נבדקת. הציון לתרגול בלבד.</p>`:`<p class="note">הציון ניתן על ידי Claude לפי מה שנכתב או תומלל. הגייה ואינטונציה לא נבדקות, וטעויות תמלול לא נספרות. הציון לתרגול בלבד.</p>`}`;
-  $("again").onclick=()=>{newExam(cb.kind||"one");cobe()};$("home").onclick=()=>{cb={stage:"home"};cobe()};
+  $("again").onclick=()=>startCobe(cb.kind||"one");$("home").onclick=()=>{cb={stage:"home"};cobe()};
  }
 }
 function localGrade(){
@@ -2064,7 +2072,7 @@ function bindPractice(){
   if(t.type==="checkbox"){const a=new Set(rd.ans[t.name]||[]);t.checked?a.add(+t.value):a.delete(+t.value);rd.ans[t.name]=[...a]}});
  box.addEventListener("input",e=>{const t=e.target;if(t.tagName==="TEXTAREA"&&!rd.done)rd.ans[t.id]=t.value});
  box.addEventListener("click",e=>{const b=e.target.closest("[data-self]");if(b){rd.self[+b.dataset.self]=+b.dataset.v;readG()}});
- if($("rchk"))$("rchk").onclick=()=>{rd.done=true;readG()};
+ if($("rchk"))$("rchk").onclick=()=>{rd.done=true;readG();roundEnd()};
  if($("rnew"))$("rnew").onclick=()=>{rd.pi=(rd.pi+1)%PASS.length;rd.ans={};rd.self={};rd.done=false;readG();view.scrollIntoView()};
 }
 
@@ -2075,6 +2083,43 @@ const reset=()=>{fc={deck:[],i:0};mm=null;qz={};sp=null;show(tab,true)};
 $("set").onchange=reset;$("only").onchange=reset;
 $("set").insertAdjacentHTML("beforeend",Object.entries(CHN).map(([k,v])=>`<option value="${k}">${v} (${ALL.filter(x=>x.k===k).length})</option>`).join(""));
 $("cnt").onchange=reset;
+/* ---------- premium: no ads + unlimited COBE ---------- */
+const PREMIUM={price:"14.90 ₪",period:"חד-פעמי, עד סוף שנת הלימודים",payUrl:""}; // payUrl: payment link, once one exists
+const FREE_COBE=3; // free COBE practices per day
+const ADS_CLIENT=""; // AdSense ca-pub-… id, once approved
+const today=()=>new Date().toISOString().slice(0,10);
+const isPrem=()=>!!(typeof AU!=="undefined"&&AU.premium);
+function cobeLeft(){if(isPrem())return Infinity;const c=store.best.cobeDay;return Math.max(0,FREE_COBE-(c&&c.d===today()?c.n:0))}
+function quotaLine(){if(isPrem())return `<p class="tip" style="margin-top:20px">⭐ <b>פרימיום פעיל</b> – תרגול COBE ללא הגבלה.</p>`;
+ const l=cobeLeft();return `<div class="tip" style="margin-top:20px">${l?`נשארו לך היום <b>${l}</b> מתוך ${FREE_COBE} תרגולי COBE חינמיים (סימולציה מלאה = תרגול אחד).`:`השתמשת היום בכל ${FREE_COBE} תרגולי ה-COBE החינמיים. אפשר לחזור מחר, או לשדרג לפרימיום.`} <button class="linkb" id="goPrem">⭐ תרגול ללא הגבלה בפרימיום</button></div>`}
+function startCobe(kind){
+ if(!cobeLeft())return premium("cobe");
+ if(!isPrem()){const c=store.best.cobeDay;store.best.cobeDay={d:today(),n:(c&&c.d===today()?c.n:0)+1};save()}
+ newExam(kind);cobe()}
+let adsOn=false;
+function ads(){if(isPrem()||!ADS_CLIENT||adsOn)return;adsOn=true;const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS_CLIENT;document.head.appendChild(sc)}
+async function loadPrem(u){AU.premium=false;try{const s=await fbDb.collection("premium").doc(u.uid).get();const d=s.exists&&s.data();AU.premium=!!(d&&d.active&&(!d.until||d.until.toDate()>new Date()))}catch(e){}
+ document.body.classList.toggle("prem",AU.premium)}
+/* premium popup: shows at random (about 1 in 3) when a practice round ends */
+const seenEnd=new WeakSet();
+function roundEnd(o){if(o&&typeof o==="object"){if(seenEnd.has(o))return;seenEnd.add(o)}promo()}
+function promo(){if(isPrem()||!AU.user||!$("auth").hidden||Math.random()>=1/3)return;setTimeout(()=>{const p=$("promo");p.hidden=false;$("prGo").focus()},900)}
+$("prNo").onclick=()=>{$("promo").hidden=true};
+$("promo").onclick=e=>{if(e.target.id==="promo")$("promo").hidden=true};
+$("prGo").onclick=()=>{$("promo").hidden=true;premium()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("promo").hidden=true});
+function premium(why){
+ const u=AU.user;
+ view.innerHTML=`<h2 data-pg="prem">⭐ פרימיום</h2>${why==="cobe"?`<div class="tip">השתמשת היום בכל ${FREE_COBE} תרגולי ה-COBE החינמיים. אפשר לחזור מחר – או לשדרג ולתרגל כמה שרוצים.</div>`:""}
+ ${AU.premium?`<div class="end"><div class="big">⭐</div><p><b>הפרימיום שלך פעיל.</b> תודה על התמיכה!</p></div>`:`
+ <div class="tgrid" style="margin-top:16px"><article class="tc"><h3>חינם</h3><ul class="exs"><li>כל המשחקים, המילים, הדקדוק והחיבור</li><li>${FREE_COBE} תרגולי COBE ביום</li><li>עם פרסומות</li></ul></article>
+ <article class="tc" style="border:3px solid var(--sun)"><span class="fam" style="background:var(--coral)">מומלץ</span><h3>⭐ פרימיום</h3><ul class="exs"><li><b>תרגול COBE ללא הגבלה</b></li><li><b>בלי פרסומות</b></li><li>כל מה שיש בחינם</li></ul><div class="big" style="font-size:34px;margin:8px 0 0">${PREMIUM.price}</div><p class="muted" style="margin:0">${PREMIUM.period}</p></article></div>
+ <div class="row" style="margin-top:18px">${PREMIUM.payUrl?`<a class="pri" href="${PREMIUM.payUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 28px;border-radius:14px;text-decoration:none;font-size:19px">לתשלום ←</a>`:`<p class="tip" style="margin:0">התשלום עדיין לא פתוח – פרימיום יגיע בקרוב.</p>`}</div>
+ ${PREMIUM.payUrl?`<p class="muted" style="text-align:center">אחרי התשלום הפרימיום יופעל בחשבון <b dir="ltr">${esc(u?u.email:"")}</b> תוך יום עבודה. בתשלום כתוב את האימייל הזה.</p>`:""}`}
+ <div class="row" style="margin-top:14px"><button class="sec" id="pBack">חזרה</button></div>
+ <p class="note">קוד משתמש (לתמיכה): <span dir="ltr">${esc(u?u.uid:"")}</span></p>`;
+ $("pBack").onclick=()=>show(tab,true);
+}
 /* ---------- Firebase accounts: email + password, progress saved on the server ---------- */
 const FB_CONFIG={apiKey:"AIzaSyC97JxeGDY35qaN5RgAhp36jmj0ZdslRqw",authDomain:"english-bagrut.firebaseapp.com",projectId:"english-bagrut",storageBucket:"english-bagrut.firebasestorage.app",messagingSenderId:"992189881922",appId:"1:992189881922:web:0f630a320647a43d7b97db"};
 let fbAuth=null,fbDb=null;
@@ -2113,10 +2158,11 @@ async function enterUser(u){
  let d=null;try{const s=await userDoc().get();if(s.exists)d=s.data()}catch(e){}
  AU.name=(d&&d.name)||u.displayName||u.email.split("@")[0];
  applyData(d&&d.progress);
+ await loadPrem(u);ads();
  A.hidden=true;document.body.classList.remove("locked");
- $("who").innerHTML=`<span>שלום, <b></b></span><span id="sync" class="muted2">ההתקדמות נשמרת בחשבון שלך</span><button id="me">החשבון שלי</button><button id="out">התנתק</button>`;
+ $("who").innerHTML=`<span>שלום, <b></b></span><span id="sync" class="muted2">ההתקדמות נשמרת בחשבון שלך</span><button id="prm">${AU.premium?"⭐ פרימיום פעיל":"⭐ פרימיום"}</button><button id="me">החשבון שלי</button><button id="out">התנתק</button>`;
  $("who").querySelector("b").textContent=AU.name;
- $("out").onclick=logout;$("me").onclick=account;
+ $("out").onclick=logout;$("me").onclick=account;$("prm").onclick=()=>premium();
  prog();fc={deck:[],i:0};mm=null;qz={};sp=null;show(tab,true);
 }
 function loginScreen(pref=""){
@@ -2180,7 +2226,7 @@ function regScreen(pref=""){
    AU.registering=false;enterUser(cr.user)}
   catch(err){AU.registering=false;btn.disabled=false;btn.textContent="הרשמה";errBox("rErr",ERR[err.code]||"ההרשמה נכשלה. נסה שוב.")}};
 }
-async function logout(){clearTimeout(AU.timer);if(AU.user){try{await flush()}catch(e){}}AU.user=null;$("who").innerHTML="";applyData({});prog();try{await fbAuth.signOut()}catch(e){loginScreen(lastEmail())}}
+async function logout(){clearTimeout(AU.timer);AU.premium=false;document.body.classList.remove("prem");if(AU.user){try{await flush()}catch(e){}}AU.user=null;$("who").innerHTML="";applyData({});prog();try{await fbAuth.signOut()}catch(e){loginScreen(lastEmail())}}
 function account(){const u=AU.user;
  const view={email:u.email,name:AU.name,created:u.metadata&&u.metadata.creationTime,progress:snapData()};
  authShow(`<h2 style="text-align:center">החשבון שלי</h2><p style="text-align:center"><b id="an"></b><br><span class="en muted" id="ae"></span></p>
