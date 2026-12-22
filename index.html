@@ -224,6 +224,10 @@ body.locked{overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
+/* anti-clickjacking: the site must not run inside another site's frame */
+if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location.replace(location.href)}catch(e){}}
+</script>
+<script>
 {
 const V=[
 ["abandon","לנטוש, לזנוח","Many farmers had to abandon their land during the drought."],
