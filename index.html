@@ -2172,7 +2172,30 @@ function authStart(){
  authShow(`<div class="end"><h2>טוען…</h2></div>`);
  fbAuth.onAuthStateChanged(u=>{if(AU.registering)return;if(u)enterUser(u);else{AU.user=null;loginScreen(lastEmail())}});
 }
+/* email verification: a new account must confirm its email before using the site */
+const ACS=()=>({url:location.origin+location.pathname});
+let verifyWatch=null;
+async function sendVerify(u){await u.sendEmailVerification(ACS());AU.sentAt=Date.now()}
+function verifyScreen(u,justSent){
+ AU.user=null;
+ authShow(`<h2 style="text-align:center">אימות כתובת האימייל</h2>
+ <p style="text-align:center">${justSent?"שלחנו מייל עם קישור לאימות אל":"כדי להמשיך צריך לאמת את כתובת האימייל"}<br><b dir="ltr" id="vEm"></b></p>
+ <ol class="exs" style="font-size:16px"><li>פתח את המייל ששלחנו (השולח: <bdi dir="ltr">english-bagrut</bdi>) ולחץ על הקישור שבו. (לא מוצא? בדוק בספאם או בקידומי מכירות.)</li><li>חזור לכאן ולחץ "אימתתי – המשך".</li></ol>
+ <p id="vErr" class="err" hidden></p>
+ <div class="row" style="justify-content:center"><button class="pri" id="vDone">אימתתי – המשך</button><button class="sec" id="vSend">${justSent?"שלח שוב":"שלח לי מייל אימות"}</button></div>
+ <p style="text-align:center;margin:14px 0 0"><button class="linkb" id="vOut">התנתק / התחבר עם חשבון אחר</button></p>`);
+ $("vEm").textContent=u.email;
+ const msg=(t,ok)=>{const e=$("vErr");e.hidden=!t;e.textContent=t;e.style.color=ok?"var(--ok)":""};
+ const check=async quiet=>{try{await u.reload();const cu=fbAuth.currentUser;if(cu&&cu.emailVerified){clearInterval(verifyWatch);await cu.getIdToken(true);enterUser(cu);return true}}catch(e){if(!quiet)msg(ERR[e.code]||"לא הצלחנו לבדוק. נסה שוב.")}if(!quiet)msg("האימייל עדיין לא אומת. לחץ על הקישור שבמייל ואז נסה שוב.");return false};
+ $("vDone").onclick=()=>check(false);
+ $("vSend").onclick=async()=>{const b=$("vSend");if(AU.sentAt&&Date.now()-AU.sentAt<60000){msg("כבר שלחנו מייל. אפשר לשלוח שוב בעוד דקה.");return}
+  b.disabled=true;try{await sendVerify(u);b.textContent="שלח שוב";msg("שלחנו מייל אימות. בדוק את תיבת הדואר.",true)}catch(e){msg(ERR[e.code]||"השליחה נכשלה. נסה שוב בעוד כמה דקות.")}b.disabled=false};
+ $("vOut").onclick=()=>{clearInterval(verifyWatch);fbAuth.signOut()};
+ clearInterval(verifyWatch);verifyWatch=setInterval(()=>{if(document.visibilityState==="visible")check(true)},5000);
+}
 async function enterUser(u){
+ if(!u.emailVerified){verifyScreen(u,AU.justSent);AU.justSent=false;return}
+ clearInterval(verifyWatch);
  AU.user=u;authShow(`<div class="end"><h2>טוען את ההתקדמות שלך…</h2></div>`);
  let d=null;try{const s=await userDoc().get();if(s.exists)d=s.data()}catch(e){}
  AU.name=String((d&&typeof d.name==="string"&&d.name)||u.displayName||u.email.split("@")[0]).slice(0,30);
@@ -2242,6 +2265,7 @@ function regScreen(pref=""){
    try{await cr.user.updateProfile({displayName:name})}catch(_){}
    AU.user=cr.user;AU.name=name;applyData(legacy());
    try{await userDoc().set({name,email:em,created:firebase.firestore.FieldValue.serverTimestamp(),progress:snapData()})}catch(_){}
+   try{await sendVerify(cr.user);AU.justSent=true}catch(_){}
    AU.registering=false;enterUser(cr.user)}
   catch(err){AU.registering=false;btn.disabled=false;btn.textContent="הרשמה";errBox("rErr",ERR[err.code]||"ההרשמה נכשלה. נסה שוב.")}};
 }
