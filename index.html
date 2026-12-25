@@ -3278,8 +3278,57 @@ const ERR={"auth/invalid-email":"כתובת האימייל לא תקינה.","au
 function authStart(){
  const notWeb=!/^https?:$/.test(location.protocol);
  if(!fbAuth||notWeb){authShow(`<div class="end"><h2>צריך לפתוח את האתר מהכתובת שלו</h2><p class="muted">${notWeb||!window.firebase?"מערכת ההתחברות עובדת רק כשהאתר פתוח מכתובת אינטרנט (למשל github.io). פתיחה של הקובץ ישירות מהמחשב, מהטלפון או מתוך Claude לא עובדת.":"לא הצלחנו לטעון את מערכת ההתחברות. בדוק את החיבור לאינטרנט ונסה שוב."}</p><button class="pri" id="rl">נסה שוב</button></div>`);$("rl").onclick=()=>location.reload();return}
+ const q=new URLSearchParams(location.search);
+ if(q.get("mode")&&q.get("oobCode")){try{history.replaceState(null,"",location.pathname)}catch(e){}actionScreen(q.get("mode"),q.get("oobCode"));return}
+ authListen();
+}
+function authListen(){
+ if(AU.listening)return;AU.listening=true;
  authShow(`<div class="end"><h2>טוען…</h2></div>`);
  fbAuth.onAuthStateChanged(u=>{if(AU.registering)return;if(u)enterUser(u);else{AU.user=null;loginScreen(lastEmail())}});
+}
+/* links from Firebase emails (password reset / email verification) open here, so the site's own rules apply */
+const pwList=()=>`<ul class="pwr" id="pwr">${PWR.map(([k,l])=>`<li data-k="${k}">${l}</li>`).join("")}</ul>`;
+const pwCheck=id=>{const p=$(id).value;let all=true;$("pwr").querySelectorAll("li").forEach(li=>{const ok=PWR.find(r=>r[0]===li.dataset.k)[2](p);li.classList.toggle("ok",ok);all=all&&ok});return all};
+function actMsg(title,text,ok){
+ authShow(`<div class="end"><h2>${ok?"✅ ":""}${title}</h2><p class="muted">${text}</p><button class="pri" id="actGo">המשך</button></div>`);
+ $("actGo").onclick=()=>{if(fbAuth.currentUser)fbAuth.currentUser.reload().catch(()=>{}).then(authListen);else authListen()};
+}
+async function actionScreen(mode,code){
+ authShow(`<div class="end"><h2>טוען…</h2></div>`);
+ const bad="הקישור לא תקין, כבר נוצל או שפג תוקפו. אפשר לבקש קישור חדש ממסך ההתחברות.";
+ if(mode==="verifyEmail"){
+  try{await fbAuth.applyActionCode(code);actMsg("האימייל אומת","תודה! החשבון שלך מאומת ואפשר להתחיל לתרגל.",true)}
+  catch(e){actMsg("לא הצלחנו לאמת",bad)}
+  return}
+ if(mode==="recoverEmail"){
+  try{await fbAuth.checkActionCode(code);await fbAuth.applyActionCode(code);actMsg("כתובת האימייל שוחזרה","האימייל של החשבון הוחזר לכתובת הקודמת. מומלץ לאפס גם את הסיסמה.",true)}
+  catch(e){actMsg("לא הצלחנו לשחזר",bad)}
+  return}
+ if(mode!=="resetPassword")return authListen();
+ let em;
+ try{em=await fbAuth.verifyPasswordResetCode(code)}catch(e){return actMsg("איפוס סיסמה",bad)}
+ authShow(`<h2 style="text-align:center">בחירת סיסמה חדשה</h2>
+ <p class="muted" style="text-align:center">לחשבון <span dir="ltr">${esc(em)}</span></p>
+ <form id="nf" novalidate>
+  ${pwField("nPass","סיסמה חדשה","new-password")}
+  ${pwList()}
+  ${pwField("nPass2","הקלד שוב את הסיסמה","new-password")}
+  <p id="nErr" class="err" hidden></p>
+  <button class="pri" style="margin-top:6px;font-size:19px">שמירת הסיסמה</button>
+ </form>`);
+ eyes();$("nPass").oninput=()=>pwCheck("nPass");
+ $("nf").onsubmit=async e=>{e.preventDefault();errBox("nErr","");
+  const pw=$("nPass").value;
+  if(!pwCheck("nPass"))return errBox("nErr","הסיסמה לא עומדת בכל הדרישות שברשימה.");
+  if(pw!==$("nPass2").value)return errBox("nErr","הסיסמאות לא זהות.");
+  const btn=e.target.querySelector(".pri");btn.disabled=true;btn.textContent="שומר…";
+  try{await fbAuth.confirmPasswordReset(code,pw);setLast(em);
+   try{await fbAuth.signInWithEmailAndPassword(em,pw)}catch(_){}
+   actMsg("הסיסמה עודכנה","מעכשיו מתחברים עם הסיסמה החדשה.",true)}
+  catch(err){btn.disabled=false;btn.textContent="שמירת הסיסמה";
+   if(err&&err.code==="auth/expired-action-code"||err&&err.code==="auth/invalid-action-code")return actMsg("איפוס סיסמה",bad);
+   errBox("nErr",ERR[err&&err.code]||"משהו השתבש. נסה שוב.")}};
 }
 /* email verification: a new account must confirm its email before using the site */
 const ACS=()=>({url:location.origin+location.pathname});
@@ -3350,7 +3399,7 @@ function regScreen(pref=""){
   <label for="rName">שם</label><input id="rName" maxlength="30" autocomplete="given-name" required>
   <label for="rEmail">אימייל</label><input id="rEmail" type="email" dir="ltr" autocomplete="email" required>
   ${pwField("rPass","סיסמה","new-password")}
-  <ul class="pwr" id="pwr">${PWR.map(([k,l])=>`<li data-k="${k}">${l}</li>`).join("")}</ul>
+  ${pwList()}
   ${pwField("rPass2","אימות סיסמה","new-password")}
   <label class="chk"><input type="checkbox" id="rRem" checked> זכור אותי במכשיר הזה</label>
   <p id="rErr" class="err" hidden></p>
@@ -3358,7 +3407,7 @@ function regScreen(pref=""){
  </form>
  <p style="text-align:center;margin:18px 0 0">כבר יש לך חשבון? <button class="linkb" id="toLog">התחברות</button></p>`);
  $("rEmail").value=pref;eyes();
- const chk=()=>{const p=$("rPass").value;let all=true;$("pwr").querySelectorAll("li").forEach(li=>{const ok=PWR.find(r=>r[0]===li.dataset.k)[2](p);li.classList.toggle("ok",ok);all=all&&ok});return all};
+ const chk=()=>pwCheck("rPass");
  $("rPass").oninput=chk;
  $("toLog").onclick=()=>loginScreen($("rEmail").value);
  $("rf").onsubmit=async e=>{e.preventDefault();errBox("rErr","");
