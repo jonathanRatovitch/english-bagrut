@@ -3299,7 +3299,8 @@ async function actionScreen(mode,code){
  const bad="הקישור לא תקין, כבר נוצל או שפג תוקפו. אפשר לבקש קישור חדש ממסך ההתחברות.";
  if(mode==="verifyEmail"){
   try{await fbAuth.applyActionCode(code);actMsg("האימייל אומת","תודה! החשבון שלך מאומת ואפשר להתחיל לתרגל.",true)}
-  catch(e){actMsg("לא הצלחנו לאמת",bad)}
+  catch(e){const u=fbAuth.currentUser;if(u){try{await u.reload()}catch(_){}if(u.emailVerified)return actMsg("האימייל אומת","תודה! החשבון שלך מאומת ואפשר להתחיל לתרגל.",true)}
+   actMsg("אימות האימייל","אם כבר לחצת על הקישור, החשבון כנראה מאומת – אפשר פשוט להמשיך ולהתחבר. אם לא, אפשר לבקש מייל אימות חדש אחרי ההתחברות.")}
   return}
  if(mode==="recoverEmail"){
   try{await fbAuth.checkActionCode(code);await fbAuth.applyActionCode(code);actMsg("כתובת האימייל שוחזרה","האימייל של החשבון הוחזר לכתובת הקודמת. מומלץ לאפס גם את הסיסמה.",true)}
@@ -3331,7 +3332,7 @@ async function actionScreen(mode,code){
    errBox("nErr",ERR[err&&err.code]||"משהו השתבש. נסה שוב.")}};
 }
 /* email verification: a new account must confirm its email before using the site */
-const ACS=()=>({url:location.origin+location.pathname});
+const ACS=()=>({url:location.origin+location.pathname,handleCodeInApp:true});
 let verifyWatch=null;
 async function sendVerify(u){await u.sendEmailVerification(ACS());AU.sentAt=Date.now()}
 function verifyScreen(u,justSent){
@@ -3380,7 +3381,7 @@ function loginScreen(pref=""){
  $("lEmail").value=pref;eyes();
  $("toReg").onclick=()=>regScreen($("lEmail").value);$("toReg2").onclick=()=>regScreen($("lEmail").value);
  $("forgot").onclick=async()=>{const em=$("lEmail").value.trim();if(!emailOk(em)){errBox("lErr","כתוב את האימייל שלך בשדה למעלה ואז לחץ שוב על \"שכחתי סיסמה\".");return}
-  try{await fbAuth.sendPasswordResetEmail(em);errBox("lErr","");$("lNo").hidden=true;const t=$("lErr");t.hidden=false;t.style.color="var(--ok)";t.textContent="אם קיים חשבון עם האימייל הזה, שלחנו אליו קישור לאיפוס סיסמה. בדוק גם בתיקיית הספאם."}
+  try{await fbAuth.sendPasswordResetEmail(em,ACS());errBox("lErr","");$("lNo").hidden=true;const t=$("lErr");t.hidden=false;t.style.color="var(--ok)";t.textContent="אם קיים חשבון עם האימייל הזה, שלחנו אליו קישור לאיפוס סיסמה. בדוק גם בתיקיית הספאם."}
   catch(e){errBox("lErr",ERR[e.code]||"לא הצלחנו לשלוח את המייל. נסה שוב.")}};
  $("lf").onsubmit=async e=>{e.preventDefault();errBox("lErr","");$("lErr").style.color="";$("lNo").hidden=true;
   const em=$("lEmail").value.trim().toLowerCase(),pw=$("lPass").value;
