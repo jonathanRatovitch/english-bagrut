@@ -3440,17 +3440,15 @@ function regScreen(pref=""){
 }
 async function logout(){clearTimeout(AU.timer);AU.premium=false;document.body.classList.remove("prem");if(AU.user){try{await flush()}catch(e){}}AU.user=null;$("who").innerHTML="";applyData({});prog();try{await fbAuth.signOut()}catch(e){loginScreen(lastEmail())}}
 function account(){const u=AU.user;
- const view={email:u.email,name:AU.name,created:u.metadata&&u.metadata.creationTime,progress:snapData()};
+ const since=(()=>{const d=new Date(u.metadata&&u.metadata.creationTime);return isNaN(d)?"":d.toLocaleDateString("he-IL")})();
  authShow(`<h2 style="text-align:center">החשבון שלי</h2><p style="text-align:center"><b id="an"></b><br><span class="en muted" id="ae"></span></p>
  <form id="ren" class="row"><input id="newName" maxlength="30" aria-label="שם" style="font:inherit;font-size:16px;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--ink);padding:6px 12px"><button class="sec">שנה שם</button></form>
- <p class="muted" style="margin-top:16px">הנתונים שנשמרים בשרת (הסיסמה לא נשמרת אצלנו בכלל – Firebase שומר רק גיבוב מאובטח שלה):</p>
- <pre id="aj" dir="ltr" style="max-height:220px;overflow:auto;background:var(--card2);border-radius:14px;padding:12px;font-size:13px"></pre>
- <div class="row"><button class="sec" id="cpj">העתק JSON</button><button class="blue" id="back">חזרה ללמידה</button></div>
+ <div class="tip" style="text-align:center;margin-top:14px">📚 <b>${known.size}</b> מילים שאתה כבר יודע מתוך ${ALL.length}${since?`<br>📅 חשבון מאז ${since}`:""}</div>
+ <div class="row"><button class="blue" id="back">חזרה ללמידה</button></div>
  <details style="margin-top:16px"><summary class="muted" style="cursor:pointer">מחיקת החשבון</summary><p>המחיקה תמחק את החשבון ואת כל ההתקדמות. אי אפשר לבטל.</p>${pwField("dPass","הקלד את הסיסמה שלך לאישור","current-password")}<p id="dErr" class="err" hidden></p><button class="pri" id="del" style="margin-top:8px">מחק את החשבון שלי</button></details>`);
- $("an").textContent=AU.name;$("ae").textContent=u.email;$("newName").value=AU.name;$("aj").textContent=JSON.stringify(view,null,2);eyes();
+ $("an").textContent=AU.name;$("ae").textContent=u.email;$("newName").value=AU.name;eyes();
  $("ren").onsubmit=e=>{e.preventDefault();const v=$("newName").value.trim().slice(0,30);if(!v)return;AU.name=v;$("an").textContent=v;$("who").querySelector("b").textContent=v;try{u.updateProfile({displayName:v})}catch(_){}persist()};
  $("back").onclick=()=>{A.hidden=true;document.body.classList.remove("locked")};
- $("cpj").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(view,null,2));$("cpj").textContent="הועתק ✓"}catch(e){$("cpj").textContent="לא ניתן להעתיק"}};
  $("del").onclick=async()=>{errBox("dErr","");const pw=$("dPass").value;if(!pw)return errBox("dErr","הקלד את הסיסמה.");
   try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));clearTimeout(AU.timer);await userDoc().delete();await u.delete();AU.user=null;$("who").innerHTML="";applyData({});prog()}
   catch(e){errBox("dErr",e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"?"הסיסמה שגויה.":ERR[e.code]||"המחיקה נכשלה.")}};
