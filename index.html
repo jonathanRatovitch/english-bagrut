@@ -180,6 +180,8 @@ body.locked{overflow:hidden}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rule h3{color:#8fa6ff}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7571906014916322"
+     crossorigin="anonymous"></script>
 </head>
 <body>
 <div id="promo" hidden role="dialog" aria-modal="true" aria-labelledby="prT"><div class="acard"><div style="font-size:44px">⭐</div><h2 id="prT" style="margin:4px 0 8px">כל הכבוד על התרגול!</h2><p style="margin:0 0 6px">רוצה לתרגל COBE כמה שבא לך ובלי פרסומות?</p><p class="muted" style="margin:0 0 16px">פרימיום – תרגול COBE ללא הגבלה, בלי פרסומות.</p><div class="row" style="justify-content:center"><button class="pri" id="prGo">לפרטים על פרימיום</button><button class="sec" id="prNo">לא עכשיו</button></div></div></div>
@@ -3210,7 +3212,7 @@ $("cnt").onchange=reset;
 /* ---------- premium: no ads + unlimited COBE ---------- */
 const PREMIUM={price:"14.90 ₪",period:"חד-פעמי, עד סוף שנת הלימודים",payUrl:""}; // payUrl: payment link, once one exists
 const FREE_COBE=3; // free COBE practices per day
-const ADS_CLIENT=""; // AdSense ca-pub-… id, once approved
+const ADS_CLIENT="ca-pub-7571906014916322"; // AdSense publisher id
 /* ad unit ids from AdSense (Ads → By ad unit → Display ads). Empty ids with a client id set = Google "auto ads" place them */
 const ADS_SLOTS={bottom:"",result:""};
 /* ?adpreview in the address shows where ads will appear, before AdSense is set up */
@@ -3234,7 +3236,7 @@ function adFill(el,slot){
  ads();try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
 }
 function adsRefresh(){adFill($("adBottom"),"bottom");if(isPrem())document.querySelectorAll(".adbox.res").forEach(e=>e.remove())}
-function ads(){if(isPrem()||!ADS_CLIENT||adsOn)return;adsOn=true;const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS_CLIENT;document.head.appendChild(sc)}
+function ads(){if(isPrem()||!ADS_CLIENT||adsOn)return;adsOn=true;if(document.querySelector('script[src*="adsbygoogle.js"]'))return;const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS_CLIENT;document.head.appendChild(sc)}
 async function loadPrem(u){AU.premium=false;try{const s=await fbDb.collection("premium").doc(u.uid).get();const d=s.exists&&s.data();const un=d&&d.until,exp=!un?null:typeof un.toDate==="function"?un.toDate():new Date(un);AU.premium=!!(d&&d.active===true&&(!exp||isNaN(exp)||exp>new Date()))}catch(e){}
  document.body.classList.toggle("prem",AU.premium)}
 /* premium popup: shows at random (about 1 in 3) when a practice round ends */
