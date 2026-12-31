@@ -113,6 +113,20 @@ h3{font-size:20px;margin:0}
 .bub{max-width:88%;padding:10px 14px;border-radius:18px;line-height:1.5;text-align:left;direction:ltr}
 .bub.ai{align-self:flex-end;background:var(--card2);border:2px solid var(--line);border-bottom-left-radius:6px}
 .bub.me{align-self:flex-start;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:16px;background:var(--card2);border:2px solid var(--line)}
+.seg button{border:0;background:none;font:inherit;font-weight:700;padding:8px 14px;border-radius:12px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--blue);color:#fff}
+.vwrap{text-align:center;padding:22px 0 6px}
+.orb{width:150px;height:150px;border-radius:50%;border:0;cursor:pointer;font-size:58px;background:var(--blue);color:#fff;box-shadow:0 10px 30px rgba(36,72,222,.35);transition:transform .2s}
+.orb:disabled{cursor:default;opacity:.75}
+.orb.listening{background:var(--coral);animation:orbp 1.3s ease-in-out infinite}
+.orb.speaking{background:var(--blue);animation:orbs 1.6s ease-in-out infinite}
+.orb.thinking span{display:inline-block;animation:orbt 1.2s linear infinite}
+@keyframes orbp{0%,100%{box-shadow:0 0 0 0 rgba(255,90,69,.55)}50%{box-shadow:0 0 0 22px rgba(255,90,69,0)}}
+@keyframes orbs{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes orbt{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.orb,.orb span{animation:none!important}}
+.vheard{min-height:2.6em;margin:10px auto 0;max-width:520px;font-size:17px;color:var(--ink)}
 .bub .say{border:0;background:none;cursor:pointer;font-size:16px;padding:0 2px;min-height:0}
 .bub .corr{margin-top:6px;padding:6px 8px;border-radius:10px;background:rgba(255,210,63,.95);color:#1a1a1a;font-size:14px;text-align:right}
 .adbox{margin:18px auto 0;max-width:728px;text-align:center}
@@ -2941,9 +2955,9 @@ const AUD={};
 function recStart(){if(!dict)return;dict.start().catch(err=>{if(err&&err.code==="not_granted"){dict=null;if(tab==="cobe")cobe()}})}
 function bindDict(){if(!dict||dictBound)return;dictBound=true;
  dict.onAudio=(b,i)=>{if(tab==="talk")return;if(AUD[i])URL.revokeObjectURL(AUD[i]);AUD[i]=URL.createObjectURL(b);const p=$("audp");if(p&&cb.i===i)p.innerHTML=`<p class="muted" style="margin:0 0 4px">ההקלטה שלך:</p><audio controls src="${AUD[i]}" style="width:100%"></audio>`};
- dict.onPartial(({text})=>{if(tab==="talk"){const t=$("tlive");if(t)t.textContent=text;return}const l=$("live");if(l)l.textContent=text});
- dict.onFinal(({text})=>{if(tab==="talk"){const ta=$("tin");if(ta){ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+text;tk.draft=ta.value}const t=$("tlive");if(t)t.textContent="";return}const a=cb.ans[cb.i];a.text=(a.text?a.text.trim()+" ":"")+text;const ta=$("ans");if(ta)ta.value=a.text;const l=$("live");if(l)l.textContent="";cbWords()});
- dict.onState(({state})=>{listening=state==="listening";if(tab==="talk"){const b=$("tmic");if(b){b.textContent=listening?"■ עצור הקלטה":"● דבר";b.classList.toggle("rec",listening)}return}const b=$("mic");if(b){b.textContent=listening?"■ עצור הקלטה":"● הקלט";b.classList.toggle("rec",listening)}const d=$("recd");if(d)d.classList.toggle("on",listening);const l=$("recl");if(l&&!(cb.ans&&cb.ans[cb.i]&&cb.ans[cb.i].over))l.textContent=listening?"מקליט…":"ההקלטה עצורה";if(listening&&!cb.ans[cb.i].t0)cb.ans[cb.i].t0=Date.now()});
+ dict.onPartial(({text})=>{if(tab==="talk"){talkMicText(text,false);return}const l=$("live");if(l)l.textContent=text});
+ dict.onFinal(({text})=>{if(tab==="talk"){talkMicText(text,true);return}const a=cb.ans[cb.i];a.text=(a.text?a.text.trim()+" ":"")+text;const ta=$("ans");if(ta)ta.value=a.text;const l=$("live");if(l)l.textContent="";cbWords()});
+ dict.onState(({state})=>{listening=state==="listening";if(tab==="talk"){talkMicState(listening);return}const b=$("mic");if(b){b.textContent=listening?"■ עצור הקלטה":"● הקלט";b.classList.toggle("rec",listening)}const d=$("recd");if(d)d.classList.toggle("on",listening);const l=$("recl");if(l&&!(cb.ans&&cb.ans[cb.i]&&cb.ans[cb.i].over))l.textContent=listening?"מקליט…":"ההקלטה עצורה";if(listening&&!cb.ans[cb.i].t0)cb.ans[cb.i].t0=Date.now()});
 }
 const sayQ=t=>{if(tts)tts.speak(t,{language:"en"}).catch(()=>speak(t));else speak(t)};
 function cbWords(){const a=cb.ans[cb.i],w=(a.text.match(/[A-Za-z'’-]+/g)||[]).length;const e=$("wc");if(e)e.textContent=w+" מילים"}
@@ -3241,7 +3255,7 @@ const eng=()=>smp||gem;
 /* ---------- talk: spoken English conversation with an AI partner (works inside the Claude app, where Claude is available) ---------- */
 const TALKT=[["news","📰 חדשות השבוע","this week's news"],["tech","🤖 טכנולוגיה ו-AI","technology and artificial intelligence"],["env","🌍 סביבה ואקלים","the environment and climate change"],["social","📱 רשתות חברתיות","social media and teenagers"],["school","🏫 בית ספר ולימודים","school, studying and exams"],["sport","⚽ ספורט","sports"],["travel","✈️ טיולים וחו״ל","travel and other countries"],["culture","🎬 מוזיקה, סרטים וסדרות","music, movies and TV series"],["health","💪 בריאות, שינה וכושר","health, sleep and fitness"],["future","🎓 העתיד שלי","the future: army or national service, university and careers"],["free","💬 שיחה חופשית","anything the student wants to talk about"]];
 const TALK_URL="https://claude.ai/artifact/9YNPD5TE8EuDfpLR62ts7X";
-let tk={stage:"home",voice:true};
+let tk={stage:"home",voice:true,mode:"voice"};
 let talkSearch=null;
 async function talkCanSearch(){if(talkSearch!==null)return talkSearch;try{const e=eng(),l=e&&e.limits?await e.limits():null;talkSearch=!!(l&&l.webSearch)}catch(e){talkSearch=false}return talkSearch}
 const talkSay=t=>{if(!tk.voice)return;sayQ(t)};
@@ -3252,7 +3266,7 @@ async function talkAI(){
  const hist=tk.msgs.slice(-40).map(m=>(m.role==="user"?"Student: ":"You: ")+m.content).join("\n");
  const prompt=`You are Sam, a friendly native English speaker chatting with an Israeli 12th-grade student who is practicing spoken English for the 5-unit English Bagrut oral exam (COBE).
 Topic: ${tk.topicEn}.${tk.ctx?`\nNews story you are discussing: ${tk.ctx}`:""}
-Rules: write natural spoken English at about B2 level; 2-3 short sentences (at most 45 words). React to what the student said, then ask exactly ONE open follow-up question that invites a longer answer (why / how / what do you think / tell me about...). Stay near the topic but follow the student's interests. Be warm and encouraging. Never write Hebrew in "reply". If the student writes in Hebrew or says they don't understand, answer in simpler English. Keep the chat friendly and suitable for a teenager.
+Rules: write natural spoken English at about B2 level; 2-3 short sentences (at most 45 words). React to what the student said, then ask exactly ONE open follow-up question that invites a longer answer (why / how / what do you think / tell me about...). Stay near the topic but follow the student's interests. Be warm and encouraging. Never write Hebrew in "reply". If the student writes in Hebrew or says they don't understand, answer in simpler English. Keep the chat friendly and suitable for a teenager. Your reply is read aloud by a voice, so write plain spoken sentences: no emojis, lists or symbols.
 If the student's LAST message has a clear grammar or word-choice mistake, give one gentle correction; otherwise "correction" is null. Ignore punctuation, capital letters and small speech-recognition errors.
 ${tk.msgs.length?"Conversation so far:\n"+hist:"Start the conversation: greet the student in one short sentence and ask your first question about the topic."}
 Return JSON only: {"reply":"...","correction":null or {"wrong":"the student's words","right":"the corrected words","why":"a very short explanation in Hebrew"}}`;
@@ -3261,16 +3275,16 @@ Return JSON only: {"reply":"...","correction":null or {"wrong":"the student's wo
  return r;
 }
 async function talkTurn(){
- tk.busy=true;tk.err="";talk();
+ tk.busy=true;tk.err="";tk.vs="thinking";talk();
  try{const r=await talkAI();
   const last=tk.msgs[tk.msgs.length-1];
   if(last&&last.role==="user"&&r.correction&&typeof r.correction.right==="string"&&r.correction.right.trim())last.corr={wrong:String(r.correction.wrong||""),right:String(r.correction.right),why:String(r.correction.why||"")};
-  tk.msgs.push({role:"assistant",content:r.reply.trim()});tk.busy=false;if(tab==="talk"){talk();talkSay(r.reply)}}
- catch(e){tk.busy=false;tk.err=talkErr(e);if(e&&e.code==="not_granted")smp=null;if(tab==="talk")talk()}
+  tk.msgs.push({role:"assistant",content:r.reply.trim()});tk.busy=false;if(tab==="talk"){if(tk.mode==="voice")talkSpeakThenListen(r.reply.trim());else{talk();talkSay(r.reply)}}}
+ catch(e){tk.busy=false;tk.vs="idle";tk.err=talkErr(e);if(e&&e.code==="not_granted")smp=null;if(tab==="talk")talk()}
 }
-function talkStart(topic,ctx,ctxHe){tk={stage:"chat",voice:tk.voice,topic:topic[0],topicHe:ctxHe||topic[1],topicEn:topic[2],ctx:ctx||"",msgs:[],busy:false,err:""};talkTurn()}
+function talkStart(topic,ctx,ctxHe){tk={stage:"chat",voice:tk.voice,mode:dict?tk.mode:"text",subs:false,vs:"thinking",topic:topic[0],topicHe:ctxHe||topic[1],topicEn:topic[2],ctx:ctx||"",msgs:[],busy:false,err:""};talkTurn()}
 async function talkNews(){
- tk={stage:"news",voice:tk.voice,busy:true,news:[],err:""};talk();
+ tk={stage:"news",voice:tk.voice,mode:tk.mode,busy:true,news:[],err:""};talk();
  try{const r=await eng().json(`Search the web for 4 recent news stories from the last 7 days that would interest Israeli teenagers and are good for a friendly English conversation (technology, science, space, environment, sports, culture, education, interesting world events). Avoid violent or graphic stories, war and casualties, crime and party politics. Today is ${new Date().toISOString().slice(0,10)}.
 Return JSON only: [{"title":"short English headline","he":"the headline in Hebrew","summary":"2 simple English sentences","url":"https://... the source"}]`,{modelTier:"default",webSearch:true,cache:false});
   tk.news=(Array.isArray(r)?r:[]).filter(x=>x&&typeof x.title==="string"&&typeof x.summary==="string").slice(0,4);
@@ -3290,18 +3304,63 @@ ${conv}`,{modelTier:"default",cache:false});
  catch(e){tk.err=talkErr(e)}
  if(tab==="talk")talk();roundEnd(tk);
 }
+
+/* ---- voice conversation: Sam speaks, then the microphone opens by itself; a pause sends the answer ---- */
+function talkHush(){try{if(tts&&tts.stop)tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function sayWait(t){return new Promise(res=>{
+ const viaSS=()=>{speak(t);let n=0;const iv=setInterval(()=>{n++;const ss=window.speechSynthesis;if(!ss||(n>3&&!ss.speaking&&!ss.pending)||n>480||tk.vs!=="speaking"){clearInterval(iv);res()}},250)};
+ if(tts)tts.speak(t,{language:"en"}).then(res,e=>{if(e&&e.code==="viewer_stopped"||tk.vs!=="speaking")res();else viaSS()});else viaSS()})}
+let tkTimer=null,tkIdle=null;
+async function talkSpeakThenListen(t){const my=tk;tk.vs="speaking";talk();await sayWait(t);if(tk!==my||tab!=="talk"||tk.stage!=="chat"||tk.vs!=="speaking")return;talkListen()}
+function talkListen(){if(!dict){tk.mode="text";talk();return}tk.vs="listening";tk.heard="";tk.part="";talk();recStart();
+ clearTimeout(tkIdle);tkIdle=setTimeout(()=>{if(tk.vs==="listening"&&!tk.heard.trim()&&!tk.part){talkStopMic();tk.vs="idle";talk()}},15000)}
+function talkFinish(){clearTimeout(tkTimer);clearTimeout(tkIdle);if(tk.vs!=="listening")return;
+ const t=(tk.heard+" "+(tk.part||"")).trim().slice(0,1500);talkStopMic();
+ if(!t){tk.vs="idle";talk();return}tk.msgs.push({role:"user",content:t});tk.heard="";tk.part="";talkTurn()}
+function talkMicText(text,fin){if(tk.stage!=="chat")return;
+ if(tk.mode!=="voice"){if(fin){const ta=$("tin");if(ta){ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+text;tk.draft=ta.value}}const t=$("tlive");if(t)t.textContent=fin?"":text;return}
+ if(tk.vs!=="listening")return;
+ if(fin){tk.heard=(tk.heard+" "+text).trim();tk.part=""}else tk.part=text;
+ const h=$("vheard");if(h)h.textContent=(tk.heard+" "+(tk.part||"")).trim();
+ clearTimeout(tkTimer);tkTimer=setTimeout(talkFinish,fin?1800:3500)}
+function talkMicState(on){const b=$("tmic");if(b){b.textContent=on?"■ עצור הקלטה":"● דבר";b.classList.toggle("rec",on)}}
+function talkVoiceView(){
+ const L=s=>esc(String(s==null?"":s));const mine=tk.msgs.filter(m=>m.role==="user").length;
+ const lastAi=[...tk.msgs].reverse().find(m=>m.role==="assistant");const lastMe=[...tk.msgs].reverse().find(m=>m.role==="user");
+ const st={speaking:["🔊","Sam מדבר…","לחץ כדי לקטוע ולענות"],listening:["🎙️","תורך – דבר באנגלית","כשתסיים פשוט תעצור לרגע, או לחץ כדי לשלוח"],thinking:["💭","Sam חושב…",""],idle:["🎙️","לחץ כדי לדבר",""]}[tk.vs]||["🎙️","לחץ כדי לדבר",""];
+ view.innerHTML=`<div class="meta"><span>${L(tk.topicHe)}</span><button class="sec" id="tquit" style="min-height:36px;padding:4px 12px">יציאה</button></div>
+ <div class="vwrap"><button class="orb ${tk.vs}" id="orb" aria-label="${L(st[1])}" ${tk.vs==="thinking"?"disabled":""}><span>${st[0]}</span></button>
+ <h3 style="margin:14px 0 2px">${L(st[1])}</h3><p class="muted" style="margin:0;min-height:1.3em">${L(st[2])}</p>
+ <p class="en vheard" id="vheard" dir="ltr">${tk.vs==="listening"?L((tk.heard+" "+(tk.part||"")).trim()):""}</p></div>
+ ${tk.err?`<p class="err">${L(tk.err)} <button class="linkb" id="tretry">נסה שוב</button></p>`:""}
+ ${lastMe&&lastMe.corr?`<div class="tip" style="margin-top:8px">💡 תיקון קטן: <span class="en"><s>${L(lastMe.corr.wrong)}</s> → <b>${L(lastMe.corr.right)}</b></span>${lastMe.corr.why?` – ${L(lastMe.corr.why)}`:""}</div>`:""}
+ ${tk.subs?`<div class="chat" id="chat" style="max-height:34vh">${tk.msgs.map(m=>m.role==="assistant"?`<div class="bub ai en"><b>Sam:</b> ${L(m.content)}</div>`:`<div class="bub me en">${L(m.content)}</div>`).join("")}</div>`:""}
+ <div class="row" style="margin-top:14px"><button class="sec" id="tsubs">${tk.subs?"הסתר כתוביות":"הצג כתוביות"}</button>${lastAi&&tk.vs!=="speaking"&&tk.vs!=="thinking"?`<button class="sec" id="tagain">🔁 שמע שוב</button>`:""}<button class="sec" id="ttext">⌨️ מעבר לכתיבה</button></div>
+ ${mine>=2?`<div class="row" style="margin-top:10px"><button class="blue" id="tend">סיים וקבל משוב</button></div>`:""}`;
+ const ch=$("chat");if(ch)ch.scrollTop=ch.scrollHeight;
+ $("orb").onclick=()=>{if(tk.vs==="speaking"){talkHush();talkListen()}else if(tk.vs==="listening")talkFinish();else if(tk.vs==="idle"){tk.err="";talkListen()}};
+ $("tsubs").onclick=()=>{tk.subs=!tk.subs;talk()};
+ if($("tagain"))$("tagain").onclick=()=>{if(tk.vs==="listening"){clearTimeout(tkTimer);clearTimeout(tkIdle);talkStopMic()}talkSpeakThenListen(lastAi.content)};
+ $("ttext").onclick=()=>{clearTimeout(tkTimer);clearTimeout(tkIdle);talkStopMic();talkHush();tk.mode="text";tk.vs="idle";talk()};
+ $("tquit").onclick=()=>{clearTimeout(tkTimer);clearTimeout(tkIdle);talkStopMic();talkHush();tk={stage:"home",voice:tk.voice,mode:tk.mode};talk()};
+ if($("tretry"))$("tretry").onclick=talkTurn;
+ if($("tend"))$("tend").onclick=()=>{clearTimeout(tkTimer);clearTimeout(tkIdle);talkHush();talkFeedback()};
+}
 function talk(){
  const L=s=>esc(String(s==null?"":s));
  if(!eng()){
   view.innerHTML=`<h2>שיחה באנגלית עם AI</h2><p class="muted">מתרגלים דיבור באנגלית עם שותף שיחה: מדברים על חדשות ועל נושאים שונים, מקבלים תיקונים עדינים תוך כדי, ובסוף משוב וציון.</p>
   <div class="tip" style="margin-top:16px">השיחה עם ה-AI פועלת בגרסה של האפליקציה בתוך Claude, כי שם יש מנוע AI. ההתקדמות שם נשמרת בנפרד.<br><a class="blue" href="${TALK_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px;padding:10px 18px;border-radius:14px;text-decoration:none">פתח את השיחה ב-Claude</a></div>`;return}
  if(tk.stage==="home"){
-  view.innerHTML=`<h2>שיחה באנגלית עם AI</h2><p class="muted" style="margin:0">בחר נושא, ו-Sam, שותף השיחה, יפתח בשאלה. ענה בקול (או בכתיבה) – הוא ימשיך לשאול, יתקן בעדינות, ובסוף תקבל משוב.</p>
+  view.innerHTML=`<h2>שיחה באנגלית עם AI</h2><p class="muted" style="margin:0">בחר נושא, ו-Sam, שותף השיחה, יפתח בשאלה. הוא ימשיך לשאול, יתקן בעדינות, ובסוף תקבל משוב וציון.</p>
   <div class="tchips" id="tt" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">${TALKT.map(t=>`<button class="sec" data-k="${t[0]}"${t[0]==="news"?' id="tnews" hidden':""}>${t[1]}</button>`).join("")}</div>
-  <label class="chk" style="margin-top:16px"><input type="checkbox" id="tvoice" ${tk.voice?"checked":""}> להקריא את התשובות של Sam בקול</label>
+  <div class="seg" style="margin-top:18px">${dict?`<button class="${tk.mode==="voice"?"on":""}" data-m="voice">🎙️ שיחה קולית</button>`:""}<button class="${tk.mode!=="voice"||!dict?"on":""}" data-m="text">⌨️ שיחה בכתב</button></div>
+  <p class="muted" style="margin:8px 0 0">${dict&&tk.mode==="voice"?"Sam מדבר אליך בקול, והמיקרופון נפתח לבד כשתורך. כשאתה מסיים לדבר ועוצר לרגע – התשובה נשלחת.":"כותבים את התשובות (אפשר גם להקליט), ו-Sam עונה בכתב ובקול."}</p>
+  <label class="chk" style="margin-top:10px" ${dict&&tk.mode==="voice"?"hidden":""}><input type="checkbox" id="tvoice" ${tk.voice?"checked":""}> להקריא את התשובות של Sam בקול</label>
   <div class="tip" style="margin-top:18px"><b>טיפ:</b> נסה לענות בכל פעם ב-3 משפטים לפחות: תשובה, סיבה ודוגמה. זה בדיוק מה שבודקים ב-COBE.</div>`;
   talkCanSearch().then(ok=>{const b=$("tnews");if(b&&ok)b.hidden=false});
   $("tvoice").onchange=e=>{tk.voice=e.target.checked};
+  view.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{tk.mode=b.dataset.m;talk()});
   $("tt").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.k==="news")return talkNews();talkStart(TALKT.find(t=>t[0]===b.dataset.k))};
   return}
  if(tk.stage==="news"){
@@ -3310,7 +3369,7 @@ function talk(){
   <div id="tsrch"></div>
   <div class="row" style="margin-top:16px"><button class="sec" id="tback">חזרה לנושאים</button></div>`;
   if(!smp&&gem&&gem.search&&!tk.busy){const f=document.createElement("iframe");f.setAttribute("sandbox","allow-popups allow-popups-to-escape-sandbox");f.title="Google Search";f.style.cssText="width:100%;height:76px;border:0;margin-top:10px";f.srcdoc='<base target="_blank">'+gem.search;$("tsrch").appendChild(f)}
-  $("tback").onclick=()=>{tk={stage:"home",voice:tk.voice};talk()};
+  $("tback").onclick=()=>{tk={stage:"home",voice:tk.voice,mode:tk.mode};talk()};
   $("tn").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const n=tk.news[+b.dataset.i];talkStart(TALKT[0],n.title+" – "+n.summary,"📰 "+(n.he||n.title))};
   return}
  if(tk.stage==="fb"){
@@ -3322,11 +3381,12 @@ function talk(){
   ${Array.isArray(f.mistakes)&&f.mistakes.length?`<h3 style="margin:20px 0 8px">תיקונים</h3><div class="rules">${f.mistakes.map(m=>`<div class="rule" style="grid-template-columns:minmax(0,1fr)"><p class="en" style="margin:0"><s style="color:var(--coral)">${L(m.wrong)}</s> → <b>${L(m.right)}</b></p><p class="muted" style="margin:4px 0 0">${L(m.why)}</p></div>`).join("")}</div>`:""}
   ${f.tip?`<div class="tip" style="margin-top:16px"><b>טיפ ל-COBE:</b> ${L(f.tip)}</div>`:""}
   <div class="row" style="margin-top:20px"><button class="pri" id="tnew">שיחה חדשה</button></div>`;
-  if($("tfb"))$("tfb").onclick=talkFeedback;if($("thome"))$("thome").onclick=()=>{tk={stage:"home",voice:tk.voice};talk()};
-  if($("tnew"))$("tnew").onclick=()=>{tk={stage:"home",voice:tk.voice};talk()};
+  if($("tfb"))$("tfb").onclick=talkFeedback;if($("thome"))$("thome").onclick=()=>{tk={stage:"home",voice:tk.voice,mode:tk.mode};talk()};
+  if($("tnew"))$("tnew").onclick=()=>{tk={stage:"home",voice:tk.voice,mode:tk.mode};talk()};
   return}
  /* chat */
  bindDict();
+ if(tk.mode==="voice"&&dict)return talkVoiceView();
  const mine=tk.msgs.filter(m=>m.role==="user").length;
  const draft=$("tin")?$("tin").value:(tk.draft||"");
  view.innerHTML=`<div class="meta"><span>${L(tk.topicHe)}</span><button class="sec" id="tquit" style="min-height:36px;padding:4px 12px">יציאה</button></div>
@@ -3335,14 +3395,15 @@ function talk(){
  <textarea id="tin" class="en" dir="ltr" rows="3" placeholder="Answer in English… (or press the microphone and speak)" style="width:100%;margin-top:12px;font:inherit;font-size:17px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--ink);padding:10px 12px"></textarea>
  <p class="muted en" id="tlive" style="min-height:1.2em;margin:4px 0"></p>
  <div class="row">${dict?`<button class="sec" id="tmic">${listening?"■ עצור הקלטה":"● דבר"}</button>`:""}<button class="pri" id="tsend" ${tk.busy?"disabled":""}>שלח</button></div>
- <div class="row" style="margin-top:10px"><label class="chk"><input type="checkbox" id="tvoice" ${tk.voice?"checked":""}> הקראה בקול</label>${mine>=2?`<button class="blue" id="tend">סיים וקבל משוב</button>`:""}</div>`;
+ <div class="row" style="margin-top:10px"><label class="chk"><input type="checkbox" id="tvoice" ${tk.voice?"checked":""}> הקראה בקול</label>${dict?`<button class="sec" id="tvmode">🎙️ שיחה קולית</button>`:""}${mine>=2?`<button class="blue" id="tend">סיים וקבל משוב</button>`:""}</div>`;
  const ch=$("chat");ch.scrollTop=ch.scrollHeight;
  const ta=$("tin");ta.value=draft;ta.oninput=()=>{tk.draft=ta.value};
  ch.onclick=e=>{const b=e.target.closest(".say");if(b){const m=tk.msgs[+b.dataset.i];if(m)sayQ(m.content)}};
  $("tvoice").onchange=e=>{tk.voice=e.target.checked;if(!tk.voice&&window.speechSynthesis)speechSynthesis.cancel()};
- $("tquit").onclick=()=>{talkStopMic();tk={stage:"home",voice:tk.voice};talk()};
+ $("tquit").onclick=()=>{talkStopMic();tk={stage:"home",voice:tk.voice,mode:tk.mode};talk()};
  if($("tretry"))$("tretry").onclick=talkTurn;
  if($("tend"))$("tend").onclick=talkFeedback;
+ if($("tvmode"))$("tvmode").onclick=()=>{talkStopMic();tk.mode="voice";tk.vs="idle";talk()};
  if($("tmic"))$("tmic").onclick=()=>{if(listening){dict.stop()}else{window.speechSynthesis&&speechSynthesis.cancel();recStart()}};
  const send=async()=>{const t=ta.value.trim().slice(0,1500);if(!t||tk.busy)return;if(listening){try{await dict.stop()}catch(e){}}
   const t2=($("tin").value.trim()||t).slice(0,1500);tk.msgs.push({role:"user",content:t2});tk.draft="";$("tin").value="";talkTurn()};
@@ -3350,7 +3411,7 @@ function talk(){
  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
 }
 const R={cards,read:readG,grammar,write:writing,cobe,talk,speed,memory,quiz:r=>runQ("quiz",r),fill:r=>runQ("fill",r),spell,list};
-function show(t,re){if(tab==="talk"&&t!=="talk"&&listening&&dict){try{dict.stop()}catch(e){}}tab=t;$("tools").hidden=["grammar","write","cobe","read","talk"].includes(t);document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));R[t](re)}
+function show(t,re){if(tab==="talk"&&t!=="talk"){if(listening&&dict){try{dict.stop()}catch(e){}}talkHush();if(tk.vs)tk.vs="idle"}tab=t;$("tools").hidden=["grammar","write","cobe","read","talk"].includes(t);document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));R[t](re)}
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)};
 const reset=()=>{fc={deck:[],i:0};mm=null;qz={};sp=null;show(tab,true)};
 $("set").onchange=reset;$("only").onchange=reset;
