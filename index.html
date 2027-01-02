@@ -3227,8 +3227,8 @@ function bindPractice(){
 const GEM_ON=true;
 const gem=(()=>{if(!GEM_ON)return null;
  const KEY="AIzaSyC97JxeGDY35qaN5RgAhp36jmj0ZdslRqw",PRJ="english-bagrut";
- const MODELS=["gemini-3.5-flash","gemini-2.5-flash","gemini-3.5-flash-lite","gemini-2.5-flash-lite"];
- let mi=+(sessionStorage.getItem("gemM")||0);
+ const MODELS=["gemini-3.5-flash-lite","gemini-3.5-flash"];
+ let mi=+(sessionStorage.getItem("gemM2")||0);
  const DAY=120;const cnt=()=>{const k="gemN"+new Date().toISOString().slice(0,10);return [k,+(localStorage.getItem(k)||0)]};
  const parse=t=>{t=String(t||"").replace(/```(?:json)?/gi,"").trim();try{return JSON.parse(t)}catch(e){}
   const a=t.search(/[\[{]/),z=Math.max(t.lastIndexOf("]"),t.lastIndexOf("}"));if(a<0||z<a)throw new Error("bad json");return JSON.parse(t.slice(a,z+1))};
@@ -3238,18 +3238,19 @@ const gem=(()=>{if(!GEM_ON)return null;
    const body={contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.8}};
    if(opts.webSearch)body.tools=[{googleSearch:{}}];else body.generationConfig.responseMimeType="application/json";
    for(;mi<MODELS.length;mi++){
-    let r;try{r=await fetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${PRJ}/models/${MODELS[mi]}:generateContent`,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":KEY},body:JSON.stringify(body)})}catch(e){throw{code:"network"}}
+    let r;for(let a=0;;a++){try{r=await fetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${PRJ}/models/${MODELS[mi]}:generateContent`,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":KEY},body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined})}catch(e){if(a<1)continue;throw{code:"network"}}
+     if(![429,500,502,503,504].includes(r.status)||a>=3)break;await new Promise(z=>setTimeout(z,[1500,4000,8000][a]))}
     if(r.status===404){continue}
-    if(r.status===429)throw{code:"rate_limited"};
+    if(r.status===429||r.status>=500)throw{code:"busy"};
     if(r.status===403||r.status===401)throw{code:"not_enabled"};
     if(!r.ok)throw{code:"error",status:r.status};
-    sessionStorage.setItem("gemM",mi);localStorage.setItem(k,n+1);
+    sessionStorage.setItem("gemM2",mi);localStorage.setItem(k,n+1);
     const d=await r.json(),c=d.candidates&&d.candidates[0];
     const text=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||"").join(""):"";
     g.search=opts.webSearch&&c&&c.groundingMetadata&&c.groundingMetadata.searchEntryPoint?c.groundingMetadata.searchEntryPoint.renderedContent||null:null;
     return parse(text)}
    throw{code:"not_enabled"}},
-  limits:async()=>({webSearch:true})};
+  limits:async()=>({webSearch:false})};  /* Google Search grounding has no free quota */
  return g})();
 const eng=()=>smp||gem;
 /* ---------- talk: spoken English conversation with an AI partner (works inside the Claude app, where Claude is available) ---------- */
@@ -3260,7 +3261,7 @@ let talkSearch=null;
 async function talkCanSearch(){if(talkSearch!==null)return talkSearch;try{const e=eng(),l=e&&e.limits?await e.limits():null;talkSearch=!!(l&&l.webSearch)}catch(e){talkSearch=false}return talkSearch}
 const talkSay=t=>{if(!tk.voice)return;sayQ(t)};
 const httpsOnly=u=>typeof u==="string"&&/^https:\/\//i.test(u)?u:"";
-function talkErr(e){return e&&e.code==="not_enabled"?"שיחת ה-AI עוד לא הופעלה באתר. נסה שוב מאוחר יותר.":e&&e.code==="network"?"אין חיבור לאינטרנט. בדוק את החיבור ונסה שוב.":e&&e.code==="rate_limited"?(smp?"הגעת למגבלת השימוש ב-Claude לזמן הקרוב. נסה שוב בעוד כמה דקות.":"הגעת למגבלת השיחות להיום. נסה שוב מחר."):e&&e.code==="not_granted"?"צריך לאשר ל-Claude לענות כדי לנהל את השיחה.":"משהו השתבש. נסה שוב."}
+function talkErr(e){return e&&e.code==="not_enabled"?"שיחת ה-AI עוד לא הופעלה באתר. נסה שוב מאוחר יותר.":e&&e.code==="network"?"אין חיבור לאינטרנט. בדוק את החיבור ונסה שוב.":e&&e.code==="busy"?"השרת של ה-AI עמוס כרגע. חכה דקה ולחץ \"נסה שוב\".":e&&e.code==="rate_limited"?(smp?"הגעת למגבלת השימוש ב-Claude לזמן הקרוב. נסה שוב בעוד כמה דקות.":"הגעת למגבלת השיחות להיום. נסה שוב מחר."):e&&e.code==="not_granted"?"צריך לאשר ל-Claude לענות כדי לנהל את השיחה.":"משהו השתבש. נסה שוב."}
 function talkStopMic(){if(listening&&dict){try{dict.stop()}catch(e){}}}
 async function talkAI(){
  const hist=tk.msgs.slice(-40).map(m=>(m.role==="user"?"Student: ":"You: ")+m.content).join("\n");
@@ -3296,11 +3297,12 @@ async function talkFeedback(){
  talkStopMic();window.speechSynthesis&&speechSynthesis.cancel();
  tk.stage="fb";tk.fb=null;tk.err="";talk();
  const conv=tk.msgs.map(m=>(m.role==="user"?"Student: ":"Partner: ")+m.content).join("\n");
- try{const r=await eng().json(`You are an experienced English teacher preparing an Israeli 12th-grade student for the 5-unit oral Bagrut exam (COBE). Below is a practice conversation. Evaluate ONLY the student's English (the text may come from speech recognition: ignore punctuation, capitals and small transcription errors; do not judge pronunciation). Short one-word answers should score low.
+ try{let r=await eng().json(`You are an experienced English teacher preparing an Israeli 12th-grade student for the 5-unit oral Bagrut exam (COBE). Below is a practice conversation. Evaluate ONLY the student's English (the text may come from speech recognition: ignore punctuation, capitals and small transcription errors; do not judge pronunciation). Short one-word answers should score low.
+Write all Hebrew in gender-neutral form (e.g. plural), since the student may be male or female.
 Return JSON only: {"score": number 0-100, "summary":"2 encouraging sentences in Hebrew", "strengths":["2-3 short points in Hebrew"], "mistakes":[{"wrong":"student's words","right":"corrected","why":"short Hebrew"}] (up to 5, empty if none), "phrases":["4 useful English words or phrases for this topic, each followed by its Hebrew meaning in parentheses"], "tip":"one practical tip in Hebrew for the COBE"}
 Conversation:
 ${conv}`,{modelTier:"default",cache:false});
-  if(!r||typeof r.score!=="number")throw new Error("bad");tk.fb=r}
+  if(Array.isArray(r))r=r[0];if(r&&typeof r.score==="string")r.score=parseFloat(r.score);if(!r||typeof r.score!=="number"||isNaN(r.score))throw new Error("bad");tk.fb=r}
  catch(e){tk.err=talkErr(e)}
  if(tab==="talk")talk();roundEnd(tk);
 }
@@ -3333,7 +3335,7 @@ function talkVoiceView(){
  <h3 style="margin:14px 0 2px">${L(st[1])}</h3><p class="muted" style="margin:0;min-height:1.3em">${L(st[2])}</p>
  <p class="en vheard" id="vheard" dir="ltr">${tk.vs==="listening"?L((tk.heard+" "+(tk.part||"")).trim()):""}</p></div>
  ${tk.err?`<p class="err">${L(tk.err)} <button class="linkb" id="tretry">נסה שוב</button></p>`:""}
- ${lastMe&&lastMe.corr?`<div class="tip" style="margin-top:8px">💡 תיקון קטן: <span class="en"><s>${L(lastMe.corr.wrong)}</s> → <b>${L(lastMe.corr.right)}</b></span>${lastMe.corr.why?` – ${L(lastMe.corr.why)}`:""}</div>`:""}
+ ${lastMe&&lastMe.corr?`<div class="tip" style="margin-top:8px">💡 תיקון קטן: <bdi class="en" dir="ltr" style="display:inline-block"><s>${L(lastMe.corr.wrong)}</s> → <b>${L(lastMe.corr.right)}</b></bdi>${lastMe.corr.why?` – ${L(lastMe.corr.why)}`:""}</div>`:""}
  ${tk.subs?`<div class="chat" id="chat" style="max-height:34vh">${tk.msgs.map(m=>m.role==="assistant"?`<div class="bub ai en"><b>Sam:</b> ${L(m.content)}</div>`:`<div class="bub me en">${L(m.content)}</div>`).join("")}</div>`:""}
  <div class="row" style="margin-top:14px"><button class="sec" id="tsubs">${tk.subs?"הסתר כתוביות":"הצג כתוביות"}</button>${lastAi&&tk.vs!=="speaking"&&tk.vs!=="thinking"?`<button class="sec" id="tagain">🔁 שמע שוב</button>`:""}<button class="sec" id="ttext">⌨️ מעבר לכתיבה</button></div>
  ${mine>=2?`<div class="row" style="margin-top:10px"><button class="blue" id="tend">סיים וקבל משוב</button></div>`:""}`;
