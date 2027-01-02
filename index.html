@@ -3255,7 +3255,8 @@ const gem=(()=>{if(!GEM_ON)return null;
 const eng=()=>smp||gem;
 /* ---------- talk: spoken English conversation with an AI partner (works inside the Claude app, where Claude is available) ---------- */
 const TALKT=[["news","📰 חדשות השבוע","this week's news"],["tech","🤖 טכנולוגיה ו-AI","technology and artificial intelligence"],["env","🌍 סביבה ואקלים","the environment and climate change"],["social","📱 רשתות חברתיות","social media and teenagers"],["school","🏫 בית ספר ולימודים","school, studying and exams"],["sport","⚽ ספורט","sports"],["travel","✈️ טיולים וחו״ל","travel and other countries"],["culture","🎬 מוזיקה, סרטים וסדרות","music, movies and TV series"],["health","💪 בריאות, שינה וכושר","health, sleep and fitness"],["future","🎓 העתיד שלי","the future: army or national service, university and careers"],["free","💬 שיחה חופשית","anything the student wants to talk about"]];
-const TALK_URL="https://claude.ai/artifact/9YNPD5TE8EuDfpLR62ts7X";
+const TALK_URL="https://claude.ai/artifact/9YNPD5TE8EuDfpLR62ts7X",SITE_URL="https://jonathanratovitch.github.io/english-bagrut/";
+const TALK_AUTO=true; /* open the mic by itself after Sam speaks (inside Claude the mic must start from a tap) */
 let tk={stage:"home",voice:true,mode:"voice"};
 let talkSearch=null;
 async function talkCanSearch(){if(talkSearch!==null)return talkSearch;try{const e=eng(),l=e&&e.limits?await e.limits():null;talkSearch=!!(l&&l.webSearch)}catch(e){talkSearch=false}return talkSearch}
@@ -3313,7 +3314,7 @@ function sayWait(t){return new Promise(res=>{
  const viaSS=()=>{speak(t);let n=0;const iv=setInterval(()=>{n++;const ss=window.speechSynthesis;if(!ss||(n>3&&!ss.speaking&&!ss.pending)||n>480||tk.vs!=="speaking"){clearInterval(iv);res()}},250)};
  if(tts)tts.speak(t,{language:"en"}).then(res,e=>{if(e&&e.code==="viewer_stopped"||tk.vs!=="speaking")res();else viaSS()});else viaSS()})}
 let tkTimer=null,tkIdle=null;
-async function talkSpeakThenListen(t){const my=tk;tk.vs="speaking";talk();await sayWait(t);if(tk!==my||tab!=="talk"||tk.stage!=="chat"||tk.vs!=="speaking")return;talkListen()}
+async function talkSpeakThenListen(t){const my=tk;tk.vs="speaking";talk();await sayWait(t);if(tk!==my||tab!=="talk"||tk.stage!=="chat"||tk.vs!=="speaking")return;if(TALK_AUTO)talkListen();else{tk.vs="idle";talk()}}
 function talkListen(){if(!dict){tk.mode="text";talk();return}tk.vs="listening";tk.heard="";tk.part="";talk();recStart();
  clearTimeout(tkIdle);tkIdle=setTimeout(()=>{if(tk.vs==="listening"&&!tk.heard.trim()&&!tk.part){talkStopMic();tk.vs="idle";talk()}},15000)}
 function talkFinish(){clearTimeout(tkTimer);clearTimeout(tkIdle);if(tk.vs!=="listening")return;
@@ -3358,6 +3359,7 @@ function talk(){
   <div class="tchips" id="tt" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">${TALKT.map(t=>`<button class="sec" data-k="${t[0]}"${t[0]==="news"?' id="tnews" hidden':""}>${t[1]}</button>`).join("")}</div>
   <div class="seg" style="margin-top:18px">${dict?`<button class="${tk.mode==="voice"?"on":""}" data-m="voice">🎙️ שיחה קולית</button>`:""}<button class="${tk.mode!=="voice"||!dict?"on":""}" data-m="text">⌨️ שיחה בכתב</button></div>
   <p class="muted" style="margin:8px 0 0">${dict&&tk.mode==="voice"?"Sam מדבר אליך בקול, והמיקרופון נפתח לבד כשתורך. כשאתה מסיים לדבר ועוצר לרגע – התשובה נשלחת.":"כותבים את התשובות (אפשר גם להקליט), ו-Sam עונה בכתב ובקול."}</p>
+  ${dict?"":`<div class="tip" style="margin-top:12px">🎙️ <b>רוצה לדבר במקום לכתוב?</b><br>${window.claude?`בתוך Claude ההקלטה עובדת רק במחשב (בדפדפן Chrome או באפליקציית Claude למחשב). בטלפון – פתח את <a href="${SITE_URL}" target="_blank" rel="noopener noreferrer">האתר</a>, ושם יש שיחה קולית מלאה.<br>`:""}טיפ: אפשר גם ללחוץ על המיקרופון 🎤 שבמקלדת של הטלפון ולהכתיב את התשובה באנגלית.</div>`}
   <label class="chk" style="margin-top:10px" ${dict&&tk.mode==="voice"?"hidden":""}><input type="checkbox" id="tvoice" ${tk.voice?"checked":""}> להקריא את התשובות של Sam בקול</label>
   <div class="tip" style="margin-top:18px"><b>טיפ:</b> נסה לענות בכל פעם ב-3 משפטים לפחות: תשובה, סיבה ודוגמה. זה בדיוק מה שבודקים ב-COBE.</div>`;
   talkCanSearch().then(ok=>{const b=$("tnews");if(b&&ok)b.hidden=false});
